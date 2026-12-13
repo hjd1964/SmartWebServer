@@ -411,7 +411,7 @@
 #define L_REVERT "デフォルトに戻す"
 #define L_ADV_SET_TITLE "詳細設定"
 #define L_ADV_SET_HEADER_MSG "特に記載がない限り、以下の変更はOnStepの再起動後に有効になります:"
-#define L_ADV_MOUNT_TYPE " 選択: 1 ドイツ式赤道儀(GEM), 2 フォーク式赤道儀, 3 経緯台(Alt/Azm)"
+#define L_ADV_MOUNT_TYPE " モードを選択:"
 #define L_ADV_BOOL "0:偽 または 1:真"
 
 #define L_ADV_SET_REV "方向を反転"

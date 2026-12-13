@@ -411,7 +411,7 @@
 #define L_REVERT "Valeurs par defaut"
 #define L_ADV_SET_TITLE "Avance"
 #define L_ADV_SET_HEADER_MSG "sauf indication contraire, les changements ci-dessous prennent effet apres redemarrage d'OnStep:"
-#define L_ADV_MOUNT_TYPE " selectionnez 1 GEM, 2 EQ Fork, ou 3 Alt/Azm"
+#define L_ADV_MOUNT_TYPE " sélectionnez le mode:"
 #define L_ADV_BOOL "0 faux ou 1 vrai"
 
 #define L_ADV_SET_REV "Inverser la direction"

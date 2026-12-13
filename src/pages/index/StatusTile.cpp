@@ -9,7 +9,7 @@
 // create the related webpage tile
 void statusTile(String &data)
 {
-  char temp[240] = "";
+  char temp[400] = "";
 
   snprintf_P(temp, sizeof(temp), html_tile_text_beg, "22em", "11em", L_STATE);
   data.concat(temp);
@@ -66,11 +66,21 @@ void statusTile(String &data)
   }
 
   #if DRIVE_CONFIGURATION == ON
-    if (mountType >= 1 && mountType <= 3)
+    if ((mountType >= 1 && mountType <= 3)
+      #if DISPLAY_TRACKER_OPTION == ON
+        || mountType == 5
+      #endif
+    )
     {
       snprintf_P(temp, sizeof(temp), html_form_begin, "index.htm");
       data.concat(temp);
-      snprintf_P(temp, sizeof(temp), html_indexMountType, mountType);
+      snprintf_P(temp, sizeof(temp), html_indexMountType,
+        mountType == 1 ? " selected" : "", mountType == 2 ? " selected" : "",
+        mountType == 3 ? " selected" : ""
+        #if DISPLAY_TRACKER_OPTION == ON
+          , mountType == 5 ? " selected" : ""
+        #endif
+      );
       data.concat(temp);
       data.concat(F("<button type='submit'>" L_UPLOAD "</button> "));
       data.concat(F("<button name='revert' value='0' type='submit'>" L_REVERT "</button>\n"));
@@ -204,6 +214,12 @@ void statusTileGet()
   String ssm = www.arg("mountt");
   if (!ssm.equals(EmptyStr))
   {
+    // Only accept mount types offered by the configuration control.
+    if (!ssm.equals("1") && !ssm.equals("2") && !ssm.equals("3")
+      #if DISPLAY_TRACKER_OPTION == ON
+        && !ssm.equals("5")
+      #endif
+    ) return;
     snprintf(temp, sizeof(temp), ":SXEM,%s#", ssm.c_str());
     onStep.commandBool(temp);
   }

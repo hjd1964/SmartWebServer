@@ -409,7 +409,7 @@
 #define L_REVERT "Tornar als valors predeterminats"
 #define L_ADV_SET_TITLE "Avançat"
 #define L_ADV_SET_HEADER_MSG "Si no s'indica el contrari, els canvis següents tindran efecte després de reiniciar OnStep:"
-#define L_ADV_MOUNT_TYPE "Seleccioneu 1 GEM, 2 EQ o 3 per a Alt/Azm"
+#define L_ADV_MOUNT_TYPE " seleccioneu el mode:"
 #define L_ADV_BOOL "0 fals o 1 veritable"
 
 #define L_ADV_SET_REV "Invertir direcció"

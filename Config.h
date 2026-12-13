@@ -58,6 +58,7 @@
 #define DISPLAY_COORDINATE_ORIGIN     OFF //    OFF, ON to display the coordinate origin control tile on the mount page.      Option
 #define DISPLAY_SERVO_MONITOR         OFF //    OFF, ON to display the servo monitor for OnStepX (any axis.)                  Option
 #define DISPLAY_STALLGUARD_MONITOR    OFF //    OFF, ON to display the StallGuard monitor for OnStepX (any axis.)             Option
+#define DISPLAY_TRACKER_OPTION        OFF //    OFF, ON to add the ability to switch the mount into TRACKER mode.             Option
 
 // ENCODER SUPPORT -----------------------------------------------------------------------------------------------------------------
 // Some of these settings are stored in NV (EEPROM) as the default values when first uploaded.  Later changes below may be

@@ -23,8 +23,14 @@ const char html_indexWorkload[] PROGMEM = L_WORKLOAD ": <span id='work_load' cla
 #endif
 
 const char html_indexMountType[] PROGMEM =
-  L_PAGE_MOUNT L_ADV_MOUNT_TYPE ":<br /><input style='width: 7em;' value='%d' type='number' name='mountt' min='1' max='3' step='1'>"
-  "<br /><br />\n";
+  L_PAGE_MOUNT L_ADV_MOUNT_TYPE "<br /><select style='width: 7em;' name='mountt'>"
+  "<option value='1'%s>GEM</option>"
+  "<option value='2'%s>EQ Fork</option>"
+  "<option value='3'%s>Alt/Azm</option>"
+  #if DISPLAY_TRACKER_OPTION == ON
+    "<option value='5'%s>Tracker</option>"
+  #endif
+  "</select><br /><br />\n";
 
 const char html_resetNotes[] PROGMEM =
   "Notes:<ul>"

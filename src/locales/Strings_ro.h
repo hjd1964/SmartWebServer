@@ -411,7 +411,7 @@
 #define L_REVERT "Revino la Valori Implicite"
 #define L_ADV_SET_TITLE "Avansat"
 #define L_ADV_SET_HEADER_MSG "modificările de mai jos au efect după repornirea OnStep, decât dacă se specifică altfel:"
-#define L_ADV_MOUNT_TYPE " selectează 1 GEM, 2 EQ Fork sau 3 Alt/Azm"
+#define L_ADV_MOUNT_TYPE " selectează modul:"
 #define L_ADV_BOOL "0 fals sau 1 adevărat"
 
 #define L_ADV_SET_REV "Inversare direcție"

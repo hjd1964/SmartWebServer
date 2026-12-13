@@ -411,7 +411,7 @@
 #define L_REVERT "Revert to Defaults"
 #define L_ADV_SET_TITLE "Advanced"
 #define L_ADV_SET_HEADER_MSG "unless noted otherwise changes below take effect after rebooting OnStep:"
-#define L_ADV_MOUNT_TYPE " select 1 GEM, 2 EQ Fork, or 3 Alt/Azm"
+#define L_ADV_MOUNT_TYPE " select mode:"
 #define L_ADV_BOOL "0 false or 1 true"
 
 #define L_ADV_SET_REV "Reverse direction"
