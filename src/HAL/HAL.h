@@ -46,7 +46,7 @@
 #elif defined(ARDUINO_UNOWIFIR4)
   // Arduino UNO R4 WIFI
   #define MCU_STR "RENESAS RA4M1 (Arduino UNO R4 WIFI)"
-  #include "esp32/ESP32UnoR4WiFi.h"
+  #include "esp/ESP32UnoR4WiFi.h"
 
 #elif defined(ARDUINO_ARCH_SAMD)
   // ARDUINO M0
@@ -147,15 +147,15 @@
   #define MCU_STR "TeensyMicroMod"
   #include "teensy/Teensy4.1.h"
 
+#elif defined(PICO_RP2350) || defined(ARDUINO_ARCH_RP2350)
+  // Arduino-Pico uses ARDUINO_ARCH_RP2040 for Pico 2 as well.
+  #define MCU_STR "Raspberry Pi Pico2"
+  #include "mbed/Rpi2350.h"
+
 #elif defined(ARDUINO_ARCH_RP2040)
   // Raspberry pi pico
   #define MCU_STR "Raspberry Pi Pico"
   #include "mbed/Rpi2040.h"
-
-#elif defined(ARDUINO_ARCH_RP2350)
-  // Raspberry pi pico2
-  #define MCU_STR "Raspberry Pi Pico2"
-  #include "mbed/Rpi2350.h"
 
 #else
   // Generic
