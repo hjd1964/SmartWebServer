@@ -9,7 +9,8 @@
 
 #include "../TmcServoDriver.h"
 
-#include <TMCStepper.h> // https://github.com/teemuatlut/TMCStepper
+#include "../TmcNative.h"
+#include "../../../../../tmc/drivers/tmc5160/Tmc5160.h"
 
 class ServoTmc5160 : public TmcServoDriver {
   public:
@@ -34,15 +35,19 @@ class ServoTmc5160 : public TmcServoDriver {
     const char* name() { return "TMC5160 (SPI)"; }
 
   private:
+    // Preserve a working driver; failed startup reuses any allocated backend.
+    bool initSucceeded = false;
+
     // read status from driver
     void readStatus();
 
     bool stealthChop() { if (lround(decay.value) == STEALTHCHOP) return true; else return false; }
 
-    TMC5160Stepper *driver;
+    onstep::tmc::Tmc5160 driver;
+    onstep::tmc::SpiTransport spi;
 
     // for switching to/from spreadCycle
-    int16_t velocityThrs;
+    int16_t velocityThrs = 0;
 };
 
 #endif

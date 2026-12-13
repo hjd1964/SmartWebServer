@@ -13,16 +13,7 @@
 #include "../../../gpioEx/GpioEx.h"
 
 #include "generic/Generic.h"
-#include "tmc/legacy/tmc2130/Tmc2130.h"
-#include "tmc/legacy/tmc2209/Tmc2209.h"
-#include "tmc/legacy/tmc5160/Tmc5160.h"
-#include "tmc/tmcStepper/tmc2130/Tmc2130.h"
-#include "tmc/tmcStepper/tmc2160/Tmc2160.h"
-#include "tmc/tmcStepper/tmc2208/tmc2208.h"
-#include "tmc/tmcStepper/tmc2209/Tmc2209.h"
-#include "tmc/tmcStepper/tmc2660/Tmc2660.h"
-#include "tmc/tmcStepper/tmc5160/Tmc5160.h"
-#include "tmc/tmcStepper/tmc5161/Tmc5161.h"
+#include "tmc/TmcDrivers.h"
 #include "../Motor.h"
 
 typedef struct StepDirPins {
@@ -72,6 +63,9 @@ class StepDirMotor : public Motor {
     // sets motor enable on/off (if possible)
     void enable(bool value);
 
+    // Call before init() to inhibit hardware enable while retaining software motion.
+    void inhibitDriverEnable() { driverEnableInhibited = true; }
+
     // get the associated stepper driver status
     DriverStatus getDriverStatus() { if (ready) { driver->updateStatus(); return driver->getStatus(); } else return errorStatus; }
 
@@ -91,7 +85,7 @@ class StepDirMotor : public Motor {
     inline int getStepsPerStepSlewing() { return driver->getMicrostepRatio(); }
 
     // microstep sequencer steps
-    int getSequencerSteps() { return driver->getMicrostepMode(); };
+    int getSequencerSteps() override { return driver->getMicrostepMode(); };
 
     // set slewing state (hint that we are about to slew or are done slewing)
     void setSlewing(bool state);
@@ -104,7 +98,7 @@ class StepDirMotor : public Motor {
 
     // calibrate stealthChop then return to tracking mode
     void calibrateDriver() {
-      if (!ready) return;
+      if (!ready || driverEnableInhibited) return;
       digitalWriteEx(Pins->enable, Pins->enabledState);
       driver->calibrateDriver();
       digitalWriteEx(Pins->enable, !Pins->enabledState);
@@ -137,6 +131,8 @@ class StepDirMotor : public Motor {
     const StepDirPins *Pins;
 
   private:
+    bool driverEnableInhibited = false;
+
     // switch microstep modes as needed
     void modeSwitch();
 

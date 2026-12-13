@@ -5,6 +5,21 @@
 
 #include "../tasks/OnTask.h"
 
+#ifdef NV_DEVICE_24XX
+  #if defined(NV_SOFT_I2C_SDA_PIN) != defined(NV_SOFT_I2C_SCL_PIN)
+    #error "Software EEPROM I2C requires both SDA and SCL pins."
+  #endif
+  #if defined(NV_SOFT_I2C_SDA_PIN) && defined(NV_SOFT_I2C_SCL_PIN)
+    #include "device/SoftwareI2C.h"
+    using NvEepromWire = NvSoftwareI2C;
+    static NvEepromWire nvEepromWire(NV_SOFT_I2C_SDA_PIN, NV_SOFT_I2C_SCL_PIN);
+    #define NV_EEPROM_WIRE nvEepromWire
+  #else
+    using NvEepromWire = TwoWire;
+    #define NV_EEPROM_WIRE HAL_WIRE
+  #endif
+#endif
+
 // -------------------- Backend type selection (per driver) --------------------
 
 #if (NV_DRIVER == NV_EEPROM)
@@ -22,35 +37,40 @@
   #include "device/EepromEmuM0.h"
   using NvBackend = NvDeviceEepromEmuM0;
 
+#elif (NV_DRIVER == NV_PICO)
+
+  #include "device/EepromEmuPico.h"
+  using NvBackend = NvDeviceEepromEmuPico;
+
 #elif (NV_DRIVER == NV_2416)
 
   #include "device/24xxI2C.h"
-  using NvBackend = NvDevice24xxI2C<2048u>;
+  using NvBackend = NvDevice24xxI2C<2048u, NvEepromWire>;
 
 #elif (NV_DRIVER == NV_2432)
 
   #include "device/24xxI2C.h"
-  using NvBackend = NvDevice24xxI2C<4096u>;
+  using NvBackend = NvDevice24xxI2C<4096u, NvEepromWire>;
 
 #elif (NV_DRIVER == NV_2464)
 
   #include "device/24xxI2C.h"
-  using NvBackend = NvDevice24xxI2C<8192u>;
+  using NvBackend = NvDevice24xxI2C<8192u, NvEepromWire>;
 
 #elif (NV_DRIVER == NV_24128)
 
   #include "device/24xxI2C.h"
-  using NvBackend = NvDevice24xxI2C<16384u>;
+  using NvBackend = NvDevice24xxI2C<16384u, NvEepromWire>;
 
 #elif (NV_DRIVER == NV_24256)
 
   #include "device/24xxI2C.h"
-  using NvBackend = NvDevice24xxI2C<32768u>;
+  using NvBackend = NvDevice24xxI2C<32768u, NvEepromWire>;
 
 #elif (NV_DRIVER == NV_AT24C32)
 
   #include "device/24xxI2C.h"
-  using NvBackend = NvDevice24xxI2C<4096u>;
+  using NvBackend = NvDevice24xxI2C<4096u, NvEepromWire>;
 
 #elif (NV_DRIVER == NV_MB85RC32)
 
@@ -69,7 +89,7 @@
 
 #elif (NV_DRIVER == OFF)
 
-  #include "device/Null.h"
+  #include "device/DeviceNull.h"
   using NvBackend = NvDeviceNull;
 
 #else
@@ -81,7 +101,11 @@
 // I2C-backed drivers require ctor(TwoWire&, addr). Others default construct.
 // HAL_WIRE and NV_I2C_ADDRESS are expected to be defined in NvsConfig.h for I2C drivers.
 
-#ifdef NV_DEVICE_I2C
+#ifdef NV_DEVICE_24XX
+
+  static NvBackend nvDevice(NV_EEPROM_WIRE, NV_I2C_ADDRESS);
+
+#elif defined(NV_DEVICE_I2C)
 
   static NvBackend nvDevice(HAL_WIRE, NV_I2C_ADDRESS);
 

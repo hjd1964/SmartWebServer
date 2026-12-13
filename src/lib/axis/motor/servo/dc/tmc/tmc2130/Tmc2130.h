@@ -9,7 +9,8 @@
 
 #include "../../DcServoDriver.h"
 
-#include <TMCStepper.h> // https://github.com/teemuatlut/TMCStepper
+#include "../../../tmc/TmcNative.h"
+#include "../../../../../../tmc/drivers/tmc2130/Tmc2130.h"
 
 class ServoTmc2130DC : public ServoDcDriver {
   public:
@@ -26,6 +27,9 @@ class ServoTmc2130DC : public ServoDcDriver {
     const char* name() { return "DC TMC2130 (SPI)"; }
 
   private:
+    // Preserve a working driver; failed startup reuses any allocated backend.
+    bool initSucceeded = false;
+
     // motor control pwm update
     // \param power01 in -1.0 to 1.0 units
     void pwmUpdate(float power01);
@@ -33,7 +37,8 @@ class ServoTmc2130DC : public ServoDcDriver {
     // read status info. from driver
     void readStatus();
 
-    TMC2130Stepper *driver;
+    onstep::tmc::Tmc2130 driver;
+    onstep::tmc::SpiTransport spi;
 };
 
 #endif

@@ -183,7 +183,7 @@
 
 // sense
 #define THLD(v)                     ((v)<<1)  // 10 bit analog threshold, bits 1 through 10
-#define HYST(v)                     ((v)<<11) // 10 bit hysteresis, bits 11 through 20
+#define HYST(v)                     ((v)*2048L) // 10 bit hysteresis, bits 11 through 20
 #define ANLG(v)                     ((v)<<21) // 10 bit analog value, bits 21 through 30
 #ifndef INPUT_PULLDOWN
   #define INPUT_PULLDOWN INPUT
@@ -269,6 +269,13 @@
   #endif
 #endif
 
+// Native pin writes use an enum state on Arduino Renesas cores.
+#if defined(ARDUINO_ARCH_RENESAS)
+  #define digitalWriteNative(pin,value) ::digitalWrite(pin, (PinStatus)(value))
+#else
+  #define digitalWriteNative(pin,value) ::digitalWrite(pin,value)
+#endif
+
 // automatically use fast I/O if available
 #ifndef digitalReadF
   #ifdef HAL_HAS_DIGITAL_FAST
@@ -281,7 +288,7 @@
   #ifdef HAL_HAS_DIGITAL_FAST
     #define digitalWriteF(pin,value) { digitalWriteFast(pin,value); }
   #else
-    #define digitalWriteF(pin,value) { digitalWrite(pin,value); }
+    #define digitalWriteF(pin,value) { digitalWriteNative(pin,value); }
   #endif
 #endif
 

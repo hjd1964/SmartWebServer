@@ -17,6 +17,9 @@
 #include "kTech/KTech.h"
 #include "tmc/tmc2209/Tmc2209.h"
 #include "tmc/tmc5160/Tmc5160.h"
+#include "tmc/pio/TmcPio.h"
+#include "tmc/tmc2240/Tmc2240.h"
+#include "tmc/tmc5160/Tmc5160Pio.h"
 
 #ifndef SERVO_SLEW_DIRECT
   #define SERVO_SLEW_DIRECT OFF
@@ -28,6 +31,10 @@
 
 #ifndef SERVO_SAFETY_STALL_POWER
   #define SERVO_SAFETY_STALL_POWER 33 // in percent
+#endif
+
+#ifndef SERVO_SAFETY_RUNAWAY_DEADBAND
+  #define SERVO_SAFETY_RUNAWAY_DEADBAND 2 // ignore position-error growth up to this many encoder counts per check
 #endif
 
 class ServoMotor : public Motor {
@@ -141,7 +148,7 @@ class ServoMotor : public Motor {
     Feedback *feedback;
     ServoControl *control;
     #ifdef CALIBRATE_SERVO_DC
-      ServoCalibrateTrackingVelocity *calibrateVelocity;
+      ServoCalibrateTrackingVelocity *calibrateVelocity = nullptr;
     #endif
 
     uint8_t servoMonitorHandle = 0;
@@ -156,6 +163,7 @@ class ServoMotor : public Motor {
     volatile int8_t encoderDirection = 0;
     int32_t lastEnc = 0;
     uint32_t lastUs = 0;
+    bool velocitySampleValid = false;
 
     bool motorStepsInitDone = false;    // help determining when absolute position is initialized
     bool homeSet = false;               // help determining when startup home/origin was established
@@ -180,8 +188,7 @@ class ServoMotor : public Motor {
     unsigned long lastSlewingTime = 0;  // time when last slewing
     long lastEncoderCounts = 0;         // the last encoder position for stall check
     long movingAwaySeconds = 0;         // amount of time for runaway check
-    long lastTargetDistance = 0;        // check if moving away from target for runaway check
-    long lastDelta = 0;                 // the last distance from target for runaway check
+    long lastDelta = 0;                 // previous position error for runaway check
     bool wasAbove33 = false;            // check for oscillation
     bool wasBelow33 = false;            // check for oscillation
     bool safetyShutdown = false;

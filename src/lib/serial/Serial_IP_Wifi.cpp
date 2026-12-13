@@ -5,6 +5,8 @@
 
 #if OPERATIONAL_MODE == WIFI && SERIAL_SERVER != OFF
 
+  #include "../tasks/OnTask.h"
+
   void IPSerial::begin(long port, unsigned long clientTimeoutMs, bool persist) {
     if (active) return;
 
@@ -22,7 +24,8 @@
     }
 
     cmdSvr = new WiFiServer(port);
-    delay(1000);
+    if (cmdSvr == nullptr) { DLF("ERR: IPSerial, couldn't allocate WiFi server!"); return; }
+    tasks.yield(1000);
 
     cmdSvr->begin();
     cmdSvr->setNoDelay(true);
@@ -30,7 +33,7 @@
 
     active = true;
 
-    delay(1000);
+    tasks.yield(1000);
   }
 
   void IPSerial::end() {
@@ -40,6 +43,8 @@
       #endif
       cmdSvrClient.stop();
     }
+    // Release unread data even if the connection was already closed.
+    cmdSvrClient = WiFiClient();
   }
 
   void IPSerial::flush(void) {
@@ -47,7 +52,10 @@
     cmdSvrClient.flush();
   }
 
-  int IPSerial::available(void) {
+  int IPSerial::available(void) { bool newClient; return available(newClient); }
+
+  int IPSerial::available(bool &newClient) {
+    newClient = false;
     if (!active) return 0;
 
     if (!cmdSvrClient) {
@@ -56,6 +64,7 @@
         clientEndTimeMs = millis() + clientTimeoutMs;
       }
       if (cmdSvrClient) {
+        newClient = true;
         #if DEBUG_CMDSERVER == ON
           VLF("MSG: available(), NEW cmdSvrClient");
         #endif
@@ -66,6 +75,7 @@
           VLF("MSG: available(), not connected STOP cmdSvrClient");
         #endif
         cmdSvrClient.stop();
+        cmdSvrClient = WiFiClient();
         return 0;
       }
       if ((long)(clientEndTimeMs - millis()) < 0) {
@@ -73,6 +83,7 @@
           VLF("MSG: available(), timed out STOP cmdSvrClient");
         #endif
         cmdSvrClient.stop();
+        cmdSvrClient = WiFiClient();
         return 0;
       }
     }

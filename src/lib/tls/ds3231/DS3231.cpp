@@ -11,37 +11,28 @@
   #include <TimeLib.h> // https://github.com/PaulStoffregen/Time/archive/master.zip
 #endif
 
-#include <RtcDS3231.h> // https://github.com/Makuna/Rtc/archive/master.zip
-RtcDS3231<TwoWire> rtcDS3231(HAL_WIRE);
+#include "Ds3231Rtc.h"
+static onstep::rtc::Ds3231Rtc rtcDS3231(HAL_WIRE);
 
 #include "../PPS.h"
 
 bool TlsDs3231::init() {
+  ready = false;
   HAL_WIRE.begin();
   HAL_WIRE_SET_CLOCK();
 
-  HAL_WIRE.beginTransmission(0x68);
-  bool error = HAL_WIRE.endTransmission() != 0;
-  if (!error) {
-    rtcDS3231.Begin();
-    HAL_WIRE_SET_CLOCK();
-
-    if (!rtcDS3231.GetIsRunning()) rtcDS3231.SetIsRunning(true);
-
-    // see if the RTC is present
-    if (rtcDS3231.GetIsRunning()) {
-      #if TIME_LOCATION_SOURCE == DS3231
-        ppsEnable();
-      #endif
-
+  if (rtcDS3231.begin()) {
+    #if TIME_LOCATION_SOURCE == DS3231
+      ppsEnable();
+    #endif
+    onstep::rtc::DateTime now;
+    if (rtcDS3231.readDateTime(now) && now.year >= 2018) {
       #ifdef TLS_TIMELIB
-        RtcDateTime now = rtcDS3231.GetDateTime();
-        setTime(now.Hour(), now.Minute(), now.Second(), now.Day(), now.Month(), now.Year());
+        setTime(now.hour, now.minute, now.second, now.day, now.month, now.year);
       #endif
-
       ready = true;
-    } else { DLF("WRN: tls.init(), DS3231 GetIsRunning() false"); }
-  } else { DLF("WRN: tls.init(), DS3231 (I2C 0x68) not found"); }
+    } else { DLF("WRN: tls.init(), DS3231 date/time invalid; set UTC time"); }
+  } else { DLF("WRN: tls.init(), DS3231 (I2C 0x68) not found or oscillator setup failed"); }
   #ifdef HAL_WIRE_RESET_AFTER_CONNECT
     HAL_WIRE.end();
     HAL_WIRE.begin();
@@ -51,61 +42,76 @@ bool TlsDs3231::init() {
 }
 
 void TlsDs3231::set(JulianDate ut1) {
-  if (!ready) return;
+  ut1.hour += TLS_CLOCK_SKEW;
+  GregorianDate greg = calendars.julianToGregorian(ut1);
 
-  GregorianDate greg = calendars.julianDayToGregorian(ut1);
-
-  double f1 = fabs(ut1.hour) + TLS_CLOCK_SKEW;
-  int h = floor(f1);
-  double m = (f1 - h)*60.0;
+  int h = floor(greg.hour);
+  double m = (greg.hour - h)*60.0;
   double s = (m - floor(m))*60.0;
 
   set(greg.year, greg.month, greg.day, h, floor(m), floor(s));
 }
 
 void TlsDs3231::set(int year, int month, int day, int hour, int minute, int second) {
+  const onstep::rtc::DateTime updateTime = {year, month, day, hour, minute, second};
+  onstep::rtc::DateTime confirmed;
+  ready = updateTime.year >= 2018 && rtcDS3231.writeDateTime(updateTime) &&
+          rtcDS3231.readDateTime(confirmed);
   #ifdef TLS_TIMELIB
-    setTime(hour, minute, second, day, month, year);
+    if (ready) setTime(confirmed.hour, confirmed.minute, confirmed.second,
+                       confirmed.day, confirmed.month, confirmed.year);
   #endif
-  RtcDateTime updateTime = RtcDateTime(year, month, day, hour, minute, second);
-  rtcDS3231.SetDateTime(updateTime);
 }
 
 bool TlsDs3231::get(JulianDate &ut1) {
   if (!ready) return false;
 
-  unsigned long t = 0.5;
+  unsigned long t = 0;
   #if defined(TIME_LOCATION_PPS_SENSE) && (TIME_LOCATION_PPS_SENSE) != OFF
-    // wait until we're roughly in the middle of a second
-    if (pps.synced) {
-      do { t = micros() - pps.lastMicros; } while (t < 400000 || t > 600000);
-    }
+    pps.waitForWindow(t);
+    const uint8_t attempts = 2;
+  #else
+    const uint8_t attempts = 1;
   #endif
 
-  GregorianDate greg;
-  RtcDateTime now = rtcDS3231.GetDateTime();
-  if (now.Year() >= 2018 && now.Year() <= 3000 && now.Month() >= 1 && now.Month() <= 12 && now.Day() >= 1 && now.Day() <= 31 &&
-      now.Hour() <= 23 && now.Minute() <= 59 && now.Second() <= 59) {
-    greg.year = now.Year();
-    greg.month = now.Month();
-    greg.day = now.Day();
-    ut1 = calendars.gregorianToJulianDay(greg);
-    ut1.hour = now.Hour() + now.Minute()/60.0 + (now.Second() + t/1000000.0)/3600.0;
-  } else {
-    greg.year = 2000;
-    greg.month = 1;
-    greg.day = 1;
-    ut1 = calendars.gregorianToJulianDay(greg);
-    ut1.hour = 0.0;
+  onstep::rtc::DateTime now;
+  for (uint8_t attempt = 0; attempt < attempts; attempt++) {
+    #if defined(TIME_LOCATION_PPS_SENSE) && (TIME_LOCATION_PPS_SENSE) != OFF
+      uint32_t sequence, generation;
+      unsigned long edge;
+      const bool havePulse = pps.getPulse(sequence, generation, edge);
+    #endif
+    // A later oscillator stop invalidates even a plausible saved date.
+    if (!rtcDS3231.readDateTime(now) || now.year < 2018) return false;
+    #if defined(TIME_LOCATION_PPS_SENSE) && (TIME_LOCATION_PPS_SENSE) != OFF
+      uint32_t nextSequence, nextGeneration;
+      unsigned long nextEdge;
+      t = 0; // Use whole seconds if pulse association is unavailable.
+      if (havePulse && pps.getPulse(nextSequence, nextGeneration, nextEdge) && generation == nextGeneration) {
+        if (sequence == nextSequence) {
+          // Include the I2C read time, using the pulse that brackets the snapshot.
+          const unsigned long elapsed = micros() - nextEdge;
+          if (elapsed < 1000000UL) { t = elapsed; break; }
+        }
+        // A pulse crossed the transfer. Read a fresh date/time rather than attach
+        // a fraction to an ambiguous second; retry at most once.
+        if (attempt + 1 < attempts) continue;
+      }
+    #endif
+    break;
   }
 
+  GregorianDate greg;
+  greg.year = now.year;
+  greg.month = now.month;
+  greg.day = now.day;
+  greg.hour = now.hour + now.minute/60.0 + (now.second + t/1000000.0)/3600.0;
+  ut1 = calendars.gregorianToJulian(greg);
   return true;
 }
 
 void TlsDs3231::ppsEnable() {
-  // frequency 0 (1Hz) on the SQW pin
-  rtcDS3231.SetSquareWavePin(DS3231SquareWavePin_ModeClock);
-  rtcDS3231.SetSquareWavePinClockFrequency(DS3231SquareWaveClock_1Hz);
+  if (!rtcDS3231.enableOneHertz()) DLF("WRN: tls.ppsEnable(), DS3231 1Hz setup failed");
 }
 
 #endif
