@@ -40,10 +40,17 @@
 
 // status led
 #ifndef LED_STATUS_ON_STATE
-#define LED_STATUS_ON_STATE            LOW       // use HIGH so indicator stays on when connected as needed
+  #if defined(ARDUINO_WIZNET_5500_EVB_PICO)
+    #define LED_STATUS_ON_STATE        HIGH
+  #else
+    #define LED_STATUS_ON_STATE        LOW       // use HIGH so indicator stays on when connected as needed
+  #endif
 #endif
 
 // display
+#ifndef DISPLAY_TRACKER_OPTION
+#define DISPLAY_TRACKER_OPTION         OFF       // allow selecting TRACKER mount mode
+#endif
 #ifndef DISPLAY_SPECIAL_CHARS
 #define DISPLAY_SPECIAL_CHARS          ON        // for standard ASCII special symbols (compatibility)
 #endif

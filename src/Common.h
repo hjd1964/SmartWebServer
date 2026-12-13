@@ -16,6 +16,7 @@
 #include "lib/debug/Debug.h"
 
 #include "pinmaps/Models.h"
+#include "lib/nv/NvSelect.h"
 
 #include "libApp/status/Version.h"
 #include "libApp/status/State.h"

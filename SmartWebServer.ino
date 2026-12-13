@@ -50,6 +50,7 @@
 bool otaEnabled = false;
 
 #include "src/lib/tasks/OnTask.h"
+#include "src/lib/analog/Analog.h"
 #include "src/lib/nv/Nv.h"
 #include "src/lib/ethernet/cmdServer/CmdServer.h"
 #include "src/lib/ethernet/webServer/WebServer.h"
@@ -130,6 +131,7 @@ void setup(void) {
   // call hardware specific initialization
   VLF("MSG: Init HAL");
   HAL_INIT();
+  analog.begin();
 
   #if LED_STATUS != OFF
     pinMode(LED_STATUS_PIN, OUTPUT);

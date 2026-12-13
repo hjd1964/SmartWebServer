@@ -23,6 +23,7 @@
   #include "../../lib/encoder/cwCcw/CwCcw.h"
   #include "../../lib/encoder/pulseDir/PulseDir.h"
   #include "../../lib/encoder/bissc/As37h39bb.h"
+  #include "../../lib/encoder/bissc/Asc85.h"
   #include "../../lib/encoder/bissc/Jtw24.h"
   #include "../../lib/encoder/bissc/Jtw26.h"
 

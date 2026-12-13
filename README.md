@@ -12,6 +12,18 @@ https://onstep.groups.io/g/main/wiki/26762
 The exact flashing procedure depends on which device you will be using.  You can find instructions for setting up the SWS in its Wiki here:
 https://onstep.groups.io/g/main/wiki/26881
 
+For the WIZnet W5500-EVB-Pico, select **WIZnet W5500-EVB-Pico** from Earle Philhower's
+Arduino-Pico board package and set `OPERATIONAL_MODE` to `ETHERNET_W5500` in `Config.h`.
+Install the Ethernet library and, when `MDNS_SERVER` is enabled, ArduinoMDNS.
+The RP2040 HAL uses the core's flash EEPROM emulation for settings; no external EEPROM is needed.
+
+The board pinmap uses UART0 (`Serial1`, GPIO0 TX and GPIO1 RX) for OnStep, GPIO25 for
+the active-high status LED, and the onboard W5500 on SPI0 (MISO 16, CS 17, SCK 18,
+MOSI 19, reset 20). GPIO16 through GPIO21 are reserved for Ethernet. Optional
+encoder, virtual GPIO, and OnStep BOOT0 connections have no assigned pins by default;
+define those pins in `Config.h` when using them. Ethernet can start with the cable
+unplugged and obtain its DHCP address after the cable is connected.
+
 # License
 The Smart Web Server is open source free software, licensed under the GPL.
 

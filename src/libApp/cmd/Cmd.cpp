@@ -245,7 +245,7 @@ bool OnStepCmd::commandBool(const char* command) {
   int l = strlen(response) - 1; if (l >= 0 && response[l] == '#') response[l] = 0;
   if (!success) return false;
   if (response[1] != 0) return false;
-  if (response[0] == '0') return false; else return true;
+  return response[0] == '1';
 }
 
 char* OnStepCmd::commandString(const char* command) {

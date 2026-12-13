@@ -2,6 +2,7 @@
 #include "State.h"
 
 #include "../../lib/tasks/OnTask.h"
+#include "../../lib/analog/Analog.h"
 #include "../../libApp/cmd/Cmd.h"
 
 void pollState() { state.poll(); }
@@ -67,8 +68,9 @@ void State::pollGpio()
   if (!onStep.command(":GXGO#", result) || strlen(result) != 8) return;
   for (int i = 0; i < 8; i++) {
     if (vGpioPin[i] != OFF) {
+      const uint8_t gpioValue = (uint8_t)result[i];
 
-      if (result[i] == 'O' || result[i] == '0' || result[i] == '1' || result[i] >= (char)128) {
+      if (gpioValue == 'O' || gpioValue == '0' || gpioValue == '1' || gpioValue >= 128) {
         if (vGpioMode[i] != OUTPUT) {
           pinMode(vGpioPin[i], OUTPUT);
           vGpioMode[i] = OUTPUT;
@@ -76,12 +78,13 @@ void State::pollGpio()
         }
       }
 
-      if (result[i] >= (char)128) {
-        if (result[i] != vGpioLastState[i]) {
-          int value = (result[i] - 128)*ANALOG_WRITE_RANGE/127;
+      if (gpioValue >= 128) {
+        if (gpioValue != vGpioLastState[i]) {
+          if (vGpioLastState[i] < 128 && !analog.pwmInit(vGpioPin[i])) continue;
+          uint32_t value = (gpioValue - 128)*analog.pwmRange(vGpioPin[i])/127;
           VF("MSG: VGPIO"); V(i); V(", analogWrite "); VL(value);
-          analogWrite(vGpioPin[i], value);
-          vGpioLastState[i] = result[i];
+          analog.write(vGpioPin[i], value);
+          vGpioLastState[i] = gpioValue;
         }
       } else
 

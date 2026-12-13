@@ -26,6 +26,10 @@
   #include "Pins.Teensy.h"
   #define PINMAP_STR "TEENSY"
 
+#elif defined(ARDUINO_WIZNET_5500_EVB_PICO)
+  #include "Pins.W5500Pico.h"
+  #define PINMAP_STR "W5500-EVB-Pico"
+
 #endif
 
 // all unassigned pins OFF
