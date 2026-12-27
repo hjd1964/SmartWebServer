@@ -294,6 +294,7 @@
 #define L_SET_PARK "Definir com a posició d'aparcat"
 #define L_SET_PARK_CURRENT_COORDS "Establir les coordenades actuals com a posició d'aparcat"
 #define L_COORD_ORIGIN_TITLE "Origen de coordenades"
+#define L_COORD_ORIGIN_SET_HERE "Establir origen"
 #define L_COORD_ORIGIN "Establir l'origen de coordenades"
 #define L_COORD_ORIGIN_MSG "En la posició d'inici i el seguimiment apagat, estableix l'origen físic de coordenades utilitzat pels límits de sincronizació."
 
@@ -451,6 +452,17 @@
 #define L_NETWORK_OTA_TITLE "Actualizació de firmware per OTA SWS"
 #define L_NETWORK_EN_OTA "Activar mode OTA"
 #define L_REBOOT_OTA "Reiniciar en mode OTA"
+#define L_SWS_RESTARTING "S'està reiniciant Smart Web Server"
+#define L_SWS_OTA_RESTART_INFO "SWS es reiniciarà en mode de càrrega OTA. Espereu que es torni a connectar a la xarxa. El port de xarxa OTA pot trigar aproximadament un minut a aparèixer a Arduino IDE. Seleccioneu-lo i feu servir la contrasenya OTA configurada."
+#define L_SWS_OTA_CONNECTION_INFO "ASCOM i les altres connexions d'ordres no estaran disponibles en mode OTA. Torneu-les a connectar després de carregar el microprogramari o reiniciar SWS."
+#define L_SWS_RETURN_NETWORK "Tornar a la configuració de xarxa"
+#define L_SWS_RESTART_INFO "SWS es reiniciarà aviat i sol·licitarà el reinici d'OnStep. OnStep pot ignorar la sol·licitud si no és a l'inici o aparcat."
+#define L_SWS_RECONNECT_INFO "Espereu que SWS es reiniciï, torneu-vos a connectar a la seva xarxa Wi-Fi si cal i obriu la pàgina del controlador. Si l'adreça canvia, feu servir la nova."
+#define L_SWS_CLIENT_RECONNECT "Torneu a connectar ASCOM i els altres clients d'ordres quan SWS estigui disponible."
+#define L_SWS_OPEN_CONTROLLER "Obrir la pàgina del controlador"
+#define L_SWS_OTA_NOT_STARTED "No s'ha iniciat el reinici OTA"
+#define L_SWS_OTA_PASSWORD_REQUIRED "Configureu una contrasenya OTA abans de reiniciar en mode de càrrega."
+#define L_SWS_OTA_SAVE_ERROR "No s'ha pogut desar la configuració OTA. Comproveu l'emmagatzematge i torneu-ho a provar."
 
 #define L_NETWORK_CONFIG_SECURITY "Configuració de seguretat de xarxa"
 

@@ -13,7 +13,8 @@
 extern int webTimeout;
 extern int cmdTimeout;
 
-void processNetworkGet();
+enum NetworkAction { NETWORK_NORMAL, NETWORK_REBOOT_OTA, NETWORK_OTA_NO_PASSWORD, NETWORK_OTA_SAVE_FAILED };
+NetworkAction processNetworkGet();
 
 bool restartRequired = false;
 bool loginRequired = true;
@@ -32,8 +33,27 @@ void handleNetwork() {
 
   SERIAL_ONSTEP.setTimeout(webTimeout);
   onStep.serialRecvFlush();
-  
-  processNetworkGet();
+
+  // Do not change the requested restart mode while a reboot is already pending.
+  if (pageRebootPending() && www.hasArg("otareboot")) {
+    pageRebootNotice(true);
+    return;
+  }
+
+  const NetworkAction action = processNetworkGet();
+  if (action == NETWORK_REBOOT_OTA) {
+    pageRebootNotice(true);
+    return;
+  }
+  if (action == NETWORK_OTA_NO_PASSWORD || action == NETWORK_OTA_SAVE_FAILED) {
+    www.sendHeader("Cache-Control", "no-store");
+    if (action == NETWORK_OTA_NO_PASSWORD) {
+      www.send(200, "text/html", F("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body><h1>" L_SWS_OTA_NOT_STARTED "</h1><p>" L_SWS_OTA_PASSWORD_REQUIRED "</p><p><a href='/net.htm'>" L_SWS_RETURN_NETWORK "</a></p></body></html>"));
+    } else {
+      www.send(200, "text/html", F("<!DOCTYPE html><html><head><meta charset='utf-8'></head><body><h1>" L_SWS_OTA_NOT_STARTED "</h1><p>" L_SWS_OTA_SAVE_ERROR "</p><p><a href='/net.htm'>" L_SWS_RETURN_NETWORK "</a></p></body></html>"));
+    }
+    return;
+  }
 
   www.setContentLength(CONTENT_LENGTH_UNKNOWN);
   www.sendHeader("Cache-Control", "no-cache");
@@ -181,7 +201,7 @@ void handleNetwork() {
   www.sendContent("");
 }
 
-void processNetworkGet() {
+NetworkAction processNetworkGet() {
   String v;
   
   bool updateNV = false;
@@ -196,7 +216,7 @@ void processNetworkGet() {
 
     v = www.arg("logout");
     if (!v.equals(EmptyStr)) loginRequired = true;
-    if (loginRequired) return;
+    if (loginRequired) return NETWORK_NORMAL;
 
     v = www.arg("webpwd");
     if (!v.equals(EmptyStr)) {
@@ -211,7 +231,7 @@ void processNetworkGet() {
 
     v = www.arg("logout");
     if (!v.equals(EmptyStr)) loginRequired = true;
-    if (loginRequired) return;
+    if (loginRequired) return NETWORK_NORMAL;
 
     v = www.arg("webpwd");
     if (!v.equals(EmptyStr)) {
@@ -422,30 +442,12 @@ void processNetworkGet() {
         }
       }
 
-      if (otaChanged) nv().kv().put("OTA_SETTINGS", otaSettings);
-
       if (otaReboot) {
-        // allow background tasks time to run before reset
-        tasks.yield(10000);
-
-        // Only reset OnStep when SWS uses a mixed-baud startup sequence.
-        #if SERIAL_BAUD != SERIAL_BAUD_DEFAULT
-          delay(1000);
-          #if !defined(RESET_PIN) || RESET_PIN == OFF
-            onStep.commandBlind(":ERESET#");
-          #else
-            digitalWrite(RESET_PIN, RESET_PIN_STATE);
-            pinMode(RESET_PIN, OUTPUT);
-            delay(250);
-            pinMode(RESET_PIN, INPUT);
-          #endif
-
-          tasks.yield(1000);
-        #endif
-
-        HAL_RESET();
-        return;
+        if (strlen(otaSettings.password) == 0) return NETWORK_OTA_NO_PASSWORD;
+        if (nv().kv().put("OTA_SETTINGS", otaSettings) != KvPartition::Status::Ok) return NETWORK_OTA_SAVE_FAILED;
+        return NETWORK_REBOOT_OTA;
       }
+      if (otaChanged) nv().kv().put("OTA_SETTINGS", otaSettings);
     #endif
 
     if (updateNV) { wifiManager.writeSettings(); }
@@ -484,4 +486,5 @@ void processNetworkGet() {
       ethernetManager.writeSettings();
     }
   #endif
+  return NETWORK_NORMAL;
 }

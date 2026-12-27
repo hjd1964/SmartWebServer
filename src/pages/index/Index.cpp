@@ -7,9 +7,73 @@
 
 void processIndexGet();
 
+#if DISPLAY_DEBUG_LOG == ON
+// The normal index refresh carries at most one FIFO entry per request.
+// The browser retains the last 20 lines across reloads; the controller owns the FIFO.
+static void debugLogTile(String &data) {
+  data.concat(F("<div class='b1' style='text-align:left;width:28em;height:16.5em;display:flex;flex-direction:column'>"
+                "<div>OnStepX Debug Log:</div><hr style='width:100%;box-sizing:border-box'>"
+                "<div id='debug_scroll' style='flex:1;min-height:0;overflow:auto;text-align:left'>"
+                "<div id='debug_state'>Waiting for controller...</div>"
+                "<pre id='debug_log' style='margin:0;white-space:pre;font:inherit'></pre></div>"
+                "<span id='debug_rx' style='display:none'></span>"
+                "<div><button type='button' onclick='clearDebugLog()'>Clear</button></div>"
+                "<script>(function(){var r=document.getElementById('debug_rx'),"
+                "p=document.getElementById('debug_log'),s=document.getElementById('debug_scroll'),key='sws.debugLog',lines=[];"
+                "try{var saved=JSON.parse(sessionStorage.getItem(key)||'[]');"
+                "if(Array.isArray(saved))lines=saved.filter(function(v){return typeof v==='string';}).slice(-20);}catch(e){}"
+                "function show(){p.textContent=lines.join('\\n');"
+                "try{sessionStorage.setItem(key,JSON.stringify(lines));}catch(e){}}"
+                "window.clearDebugLog=function(){lines=[];show();};show();s.scrollTop=s.scrollHeight;"
+                "new MutationObserver(function(){var follow=s.scrollTop+s.clientHeight>=s.scrollHeight-2;"
+                "lines.push(r.textContent.substring(1));if(lines.length>20)lines.shift();show();"
+                "if(follow)s.scrollTop=s.scrollHeight;}).observe(r,{childList:true});})();</script>"));
+  data.concat(FPSTR(html_tile_end));
+  www.sendContentAndClear(data);
+}
+
+static void debugLogTileAjax(String &data) {
+  // Unsupported controllers return an unframed error, which consumes the
+  // command timeout. Back off after failure but retry to detect an upgrade.
+  static bool retryPending = false;
+  static unsigned long failedAt = 0;
+  const unsigned long retryIntervalMs = 30000UL;
+  if (retryPending && (unsigned long)(millis() - failedAt) < retryIntervalMs) {
+    data.concat(F("debug_state|Debug FIFO unavailable\n"));
+    return;
+  }
+  char reply[80] = "";
+  if (!onStep.command(":GXDL#", reply) || (reply[0] != 'L' && strcmp(reply, "E") != 0)) {
+    failedAt = millis();
+    retryPending = true;
+    data.concat(F("debug_state|Debug FIFO unavailable\n"));
+    return;
+  }
+  retryPending = false;
+  data.concat(F("debug_state|\n"));
+  if (reply[0] != 'L') return;
+  data.concat(F("debug_rx|&#8203;"));
+  // The shared Ajax handler assigns innerHTML. Escape controller text first.
+  for (const char *p = reply + 1; *p; ++p) {
+    if (*p == '&') data.concat(F("&amp;"));
+    else if (*p == '<') data.concat(F("&lt;"));
+    else if (*p == '>') data.concat(F("&gt;"));
+    else data.concat(*p);
+  }
+  data.concat('\n');
+}
+#endif
+
 void handleRoot()
 {
   char temp[240] = "";
+
+  #if DISPLAY_RESET_CONTROLS != OFF
+    if (www.arg("boot").equals("reset")) {
+      pageRebootNotice(false);
+      return;
+    }
+  #endif
 
   state.updateController(true);
 
@@ -75,15 +139,23 @@ void handleRoot()
 
   data.concat(F("<br class=\"clear\" />\n"));
 
-  #if DISPLAY_SERVO_MONITOR == ON
+  #if DISPLAY_DEBUG_LOG == ON || DISPLAY_SERVO_MONITOR == ON || DISPLAY_STALLGUARD_MONITOR == ON
     data.concat(F("<hr>"));
+  #endif
+
+  #if DISPLAY_DEBUG_LOG == ON
+    debugLogTile(data);
+  #endif
+
+  #if DISPLAY_SERVO_MONITOR == ON
     servoTile(data);
-    data.concat(F("<br class=\"clear\" />\n"));
   #endif
 
   #if DISPLAY_STALLGUARD_MONITOR == ON
-    data.concat(F("<hr>"));
     stallGuardTile(data);
+  #endif
+
+  #if DISPLAY_DEBUG_LOG == ON || DISPLAY_SERVO_MONITOR == ON || DISPLAY_STALLGUARD_MONITOR == ON
     data.concat(F("<br class=\"clear\" />\n"));
   #endif
 
@@ -140,6 +212,9 @@ void indexAjax() {
       ambientTileAjax(data);
     #endif
     statusTileAjax(data);
+    #if DISPLAY_DEBUG_LOG == ON
+      debugLogTileAjax(data);
+    #endif
     int numAxes = 2;
     if (status.getVersionMajor() >= 10) numAxes = 9;
     for (int axis = 0; axis < numAxes; axis++) axisTileAjax(axis, data);

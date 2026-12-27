@@ -30,7 +30,7 @@ bool axisTile(int axis, String &data)
       snprintf(temp1, sizeof(temp1), "Axis%d Focuser%d", axis + 1, axis - 2);
     break;
   }
-  snprintf_P(temp, sizeof(temp), html_tile_text_beg, "22em", "11em", temp1);
+  snprintf_P(temp, sizeof(temp), html_tile_text_beg, "22em", "12.1em", temp1);
   data.concat(temp);
   data.concat(F("<br /><hr>"));
   if (state.driverStatusStr[axis][0] == '?') strcpy(temp1, L_UNKNOWN); else strcpy(temp1, state.driverStatusStr[axis]);

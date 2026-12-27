@@ -14,7 +14,7 @@ extern void stallGuardTileGet();
 
 const char html_stallGuardSelect[] PROGMEM = "<button id='sgax%d' onpointerdown=\"s('sgax','%d')\" type='button' class='bb'>%c</button>";
 
-const char html_stallGuardGraph[] PROGMEM = "<canvas id='stallGuardCanvas' width='420' height='220' style='border:1px solid #000000;'></canvas> \n";
+const char html_stallGuardGraph[] PROGMEM = "<canvas id='stallGuardCanvas' width='420' height='150' style='border:1px solid #000000;'></canvas> \n";
 
 const char html_stallGuardScript_1[] PROGMEM =
   "<script>\n"
@@ -24,7 +24,7 @@ const char html_stallGuardScript_1[] PROGMEM =
   "var sgData=[];"
   "var sgTrip=[];"
   "var sgw=210;"
-  "var sgh=220;"
+  "var sgh=150;"
   "var sgx=0;"
   "var sgy=0;"
   "var sgty=0;"

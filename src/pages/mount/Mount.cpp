@@ -58,23 +58,22 @@ void handleMount()
   data.concat(temp);
   data.concat(FPSTR(html_script_ajax_shortcuts));
   data.concat(FPSTR(html_script_ajax_date_time_return));
-  data.concat(F("<script>var ajaxPage='mount-ajax.txt';</script>\n"));
+  data.concat(F("<script>var ajaxPage='mount-ajax.txt';var ajaxSingleFlight=true;var ajaxWaitForLoad=true;</script>\n"));
   www.sendContentAndClear(data);
   data.concat(FPSTR(html_script_ajax));
   www.sendContentAndClear(data);
 
   // page contents
   siteTile(data);
+  orientationTile(data);
+  guideTile(data);
   homeParkTile(data);
   alignTile(data);
   gotoTile(data);
+  orientationTileScript(data);
   libraryTile(data);
-  guideTile(data);
   trackingTile(data);
   if (status.pecEnabled) pecTile(data);
-  #if DISPLAY_COORDINATE_ORIGIN == ON
-    coordinateTile(data);
-  #endif
   limitsTile(data);
 
   data.concat(F("<br class='clear' />"));
@@ -111,6 +110,9 @@ void mountAjax()
     homeParkTileAjax(data);
     alignTileAjax(data);
     gotoTileAjax(data);
+    data.concat(keyValueString("mount_pier", String(status.pierSide)));
+    data.concat(keyValueString("mount_axis1", state.mountAxis1Str));
+    data.concat(keyValueString("mount_model", orientationModel()));
     libraryTileAjax(data);
     guideTileAjax(data);
     trackingTileAjax(data);
@@ -119,6 +121,14 @@ void mountAjax()
   }
   else
   {
+    #if DISPLAY_COORDINATE_ORIGIN == ON
+      data.concat(keyValueBoolEnabled("origin_set", false));
+    #endif
+    data.concat(keyValueString("gto_az1", "?"));
+    data.concat(keyValueString("gto_az2", "?"));
+    data.concat(keyValueString("mount_pier", "?"));
+    data.concat(keyValueString("mount_axis1", "?"));
+    data.concat(keyValueString("mount_model", "unknown"));
     // Disable everything
     char keys_en[27][8] = {
       "c_goto", "bzr_off", "bzr_on", "mfa_off", "mfa_on", "mfp_off", "mfp_on",
@@ -145,9 +155,6 @@ void processMountGet()
 {
   siteTileGet();
   homeParkTileGet();
-  #if DISPLAY_COORDINATE_ORIGIN == ON
-    coordinateTileGet();
-  #endif
   alignTileGet();
   gotoTileGet();
   libraryTileGet();

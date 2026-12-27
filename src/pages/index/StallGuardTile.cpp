@@ -21,7 +21,7 @@ void stallGuardTile(String &data)
   data.concat(FPSTR(html_stallGuardScript_3));
   www.sendContentAndClear(data);
 
-  snprintf_P(temp, sizeof(temp), html_tile_beg, "28em", "13em", "StallGuard <span class='c'>Axis</span><span id='sgA' class='c'>?</span> Monitor");
+  snprintf_P(temp, sizeof(temp), html_tile_monitor_beg, "28em", "16.5em", "StallGuard <span class='c'>Axis</span><span id='sgA' class='c'>?</span> Monitor");
   data.concat(temp);
   data.concat(F("<div style='float: right; text-align: right;'>"));
   data.concat(F("SG <span id='sgV' class='c'>?</span>, "));
@@ -39,7 +39,7 @@ void stallGuardTile(String &data)
       data.concat(temp);
     }
   }
-  data.concat(F("</div><br />"));
+  data.concat(F("</div>"));
 
   data.concat(F("Bad <span id='sgB' class='c'>?</span> ms, "));
   data.concat(F("<span id='sgS' class='c'>?</span>"));

@@ -85,7 +85,7 @@ bool ServoMotor::init() {
     }
   #endif
 
-  encoder->setOrigin(encoderOrigin);
+  encoder->restoreOriginNative(encoderOrigin);
 
   if (!driver->init(normalizedReverse)) { DF("ERR:"); D(axisPrefix); DLF("no motor driver!"); return false; }
 
@@ -106,14 +106,16 @@ bool ServoMotor::init() {
     VF("success");
     if (useFastHardwareTimers) {
       if (!tasks.requestHardwareTimer(taskHandle, 0)) {
-        VF(" (no hardware timer!)");
+        VLF(" (no hardware timer!)");
+        DF("WRN:"); D(axisPrefix); DLF("no hardware timer; using software");
       } else {
         maxFrequency = (1000000.0F/HAL_MAXRATE_LOWER_LIMIT)/2.0F;
+        VLF("");
       };
-    }
-    VLF("");
+    } else { VLF(""); }
   } else {
     VLF("FAILED!");
+    DF("ERR:"); D(axisPrefix); DLF("servo task allocation failed");
     return false;
   }
 
@@ -121,11 +123,15 @@ bool ServoMotor::init() {
   return true;
 }
 
-void ServoMotor::setReverse(int8_t state) {
-  if (!ready) return;
+void ServoMotor::setReverse(bool state) {
+  if (!ready || reversed == state) return;
 
-  feedback->setControlDirection(state);
-  if (state == ON) encoderReverse = encoderReverseDefault; else encoderReverse = !encoderReverseDefault;
+  Motor::setReverse(state);
+  encoderReverse = encoderReverseDefault != state;
+  // PID input/output stay in the same axis frame. Reverse the combined motor
+  // command at the driver boundary, including its feed-forward component.
+  feedback->setControlDirection(OFF);
+  controlResetPending = true;
 }
 
 void ServoMotor::enable(bool state) {
@@ -182,13 +188,17 @@ void ServoMotor::resetPositionSteps(long value) {
   } else {
     VF("MSG:"); V(axisPrefix); VL("absolute encoder ignored reset position");
   }
+  controlResetPending = true;
 }
 
 // get instrument coordinate, in steps
 long ServoMotor::getInstrumentCoordinateSteps() {
   if (!ready) return 0;
 
-  return encoderRead() + indexSteps;
+  const int32_t position = encoderRead();
+  if (position == ENCODER_POSITION_INVALID) return ENCODER_POSITION_INVALID;
+  const int64_t value = (int64_t)position + indexSteps;
+  return value <= INT32_MIN || value > INT32_MAX ? ENCODER_POSITION_INVALID : (int32_t)value;
 }
 
 // set instrument coordinate, in steps
@@ -207,10 +217,11 @@ long ServoMotor::getTargetDistanceSteps() {
   if (!ready) return 0;
 
   long encoderCounts = encoderRead();
+  if (encoderCounts == ENCODER_POSITION_INVALID) return ENCODER_POSITION_INVALID;
   noInterrupts();
-  long dist = targetSteps - encoderCounts;
+  const int64_t dist = (int64_t)targetSteps - encoderCounts;
   interrupts();
-  return dist;
+  return dist <= INT32_MIN || dist > INT32_MAX ? ENCODER_POSITION_INVALID : (int32_t)dist;
 }
 
 // set frequency (+/-) in steps per second negative frequencies move reverse in direction (0 stops motion)
@@ -280,21 +291,31 @@ void ServoMotor::setSlewing(bool state) {
   slewing = state;
 }
 
+// Apply an absolute reference and verify that the encoder accepted it.
+bool ServoMotor::encoderSetOrigin(int32_t origin) {
+  if (!ready) return false;
+  encoder->restoreOriginNative(origin);
+  const uint32_t expectedOrigin = origin == ENCODER_ORIGIN_UNSET ? 0U : (uint32_t)origin;
+  return encoder->origin == expectedOrigin;
+}
+
 // set zero/origin of absolute encoders
 uint32_t ServoMotor::encoderZero() {
-  if (!ready) return 0;
+  if (!ready) return ENCODER_ORIGIN_UNSET;
 
-  encoder->origin = 0;
-  encoder->index = 0;
-
-  uint32_t zero = (uint32_t)(-encoder->read());
-  encoder->origin = zero;
-
-  return zero;
+  // The encoder calibrates from a fresh native frame, before resolution division.
+  if (!encoder->zeroAtCurrentPosition()) {
+    enable(false);
+    safetyShutdown = true;
+    driver->setMotorVelocity(0.0F, 0.0F);
+    return ENCODER_ORIGIN_UNSET;
+  }
+  return encoder->origin;
 }
 
 int32_t ServoMotor::encoderRead() {
   int32_t encoderCounts = encoder->read();
+  if (encoderCounts == ENCODER_POSITION_INVALID) return ENCODER_POSITION_INVALID;
   if (encoderReverse) encoderCounts = -encoderCounts;
   return encoderCounts;
 }
@@ -302,8 +323,8 @@ int32_t ServoMotor::encoderRead() {
 // updates PID and sets servo motor power/direction
 void ServoMotor::poll() {
   int32_t encoderCounts = encoder->read();
-  // BiSS-C returns INT32_MAX when its read recovery period expires.
-  if (encoderCounts == INT32_MAX) {
+  // BiSS-C returns an invalid position when its read recovery period expires.
+  if (encoderCounts == ENCODER_POSITION_INVALID) {
     if (!safetyShutdown) { DF("WRN:"); D(axisPrefix); DLF("invalid encoder position!"); }
     enable(false);
     safetyShutdown = true;
@@ -322,6 +343,7 @@ void ServoMotor::poll() {
       backlashSteps = 0;
       interrupts();
       motorStepsInitDone = true;
+      controlResetPending = true;
     }
   }
 
@@ -336,6 +358,11 @@ void ServoMotor::poll() {
 
   long unfilteredEncoderCounts = encoderCounts;
   UNUSED(unfilteredEncoderCounts);
+
+  if (controlResetPending) {
+    filter->reset();
+    velocitySampleValid = false;
+  }
 
   // find encoder velocity
   float encoderVelocity = encoder->readVelocityCps();
@@ -368,6 +395,16 @@ void ServoMotor::poll() {
 
   control->set = motorCounts;
   control->in = encoderCounts;
+  if (controlResetPending) {
+    // Seed derivative and safety history only after the new feedback is known.
+    feedback->reset();
+    lastEncoderCounts = encoderCounts;
+    lastDelta = (long)((int64_t)motorCounts - encoderCounts);
+    lastCheckTime = millis();
+    movingAwaySeconds = 0;
+    wasAbove33 = wasBelow33 = false;
+    controlResetPending = false;
+  }
   float velocity;
   if (enabled) {
     // A selected calibration axis stays outside position control, including after exit.
@@ -387,17 +424,21 @@ void ServoMotor::poll() {
 
   } else velocity = 0.0F;
 
+  // Convert both command and measured velocity back to the driver's frame.
+  const float motorVelocity = reversed ? -velocity : velocity;
+  const float motorEncoderVelocity = reversed ? -encoderVelocity : encoderVelocity;
+
   // for virtual encoders set the velocity and direction
   if (encoder->isVirtual) {
-    encoderDirection = velocity < 0.0F ? -1 : 1;
-    encoder->setVelocity(abs(velocity));
+    encoderDirection = motorVelocity < 0.0F ? -1 : 1;
+    encoder->setVelocity(abs(motorVelocity));
     encoder->setDirection(&encoderDirection);
   }
 
 //  const float vmax = velocityMax;
 //  v_eff = driver->setMotorVelocity(velocity, encoderVelocity)*100.0F;
 //  velocityPercent = (vmax > 0.0F) ? (v_eff/vmax)*100.0F : 0.0F;
-  velocityPercent = (driver->setMotorVelocity(velocity, encoderVelocity)/velocityMax)*100.0F;
+  velocityPercent = (driver->setMotorVelocity(motorVelocity, motorEncoderVelocity)/velocityMax)*100.0F;
   if (driver->getMotorDirection() == DIR_FORWARD) control->directionHint = 1; else control->directionHint = -1;
 
   const unsigned long now = millis();

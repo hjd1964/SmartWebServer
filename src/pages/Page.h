@@ -14,6 +14,10 @@
 #define PAGE_NETWORK 6
 
 void pageHeader(int selected);
+// Send the restart instructions, then schedule a reboot after the response.
+void pageRebootNotice(bool ota);
+bool pageRebootPending();
+void pageRebootPoll();
 
 const char html_onstep_header_begin[] PROGMEM = "<div class='t'><table width='100%%'><tr><td><b><font size='5'>";
 const char html_onstep_header_title[] PROGMEM = "</font></b></td><td align='right'><b>Smart Web Server ";

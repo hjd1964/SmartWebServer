@@ -71,6 +71,7 @@ class State {
     char indexAltStr[20] = "?";
     char indexRaStr[20] = "?";
     char indexDecStr[20] = "?";
+    char mountAxis1Str[20] = "?";
     char targetRaStr[20] = "?";
     char targetDecStr[20] = "?";
 

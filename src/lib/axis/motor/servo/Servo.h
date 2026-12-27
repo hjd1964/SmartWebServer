@@ -61,7 +61,7 @@ class ServoMotor : public Motor {
     
     // sets reversal of axis directions
     // \param state: true reverses the direction behavior specified in settings
-    void setReverse(int8_t state);
+    void setReverse(bool state) override;
 
     // sets motor enable on/off (if possible)
     void enable(bool value);
@@ -111,8 +111,8 @@ class ServoMotor : public Motor {
     // set zero of absolute encoders
     uint32_t encoderZero();
 
-    // set origin of absolute encoders
-    void encoderSetOrigin(uint32_t origin) { if (ready) encoder->setOrigin(origin); }
+    // set origin of absolute encoders; true if the reference was accepted
+    bool encoderSetOrigin(int32_t origin) override;
 
     bool hasAbsoluteEncoder() const override { return encoder != nullptr && encoder->isAbsolute(); }
 
@@ -164,6 +164,7 @@ class ServoMotor : public Motor {
     int32_t lastEnc = 0;
     uint32_t lastUs = 0;
     bool velocitySampleValid = false;
+    bool controlResetPending = false;   // reseed feedback after a coordinate-frame change
 
     bool motorStepsInitDone = false;    // help determining when absolute position is initialized
     bool homeSet = false;               // help determining when startup home/origin was established

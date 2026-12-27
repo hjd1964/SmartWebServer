@@ -136,6 +136,8 @@ const char html_main_css_end[] PROGMEM =
 const char html_tile_beg[] PROGMEM = "<div class='b1' style='width: %s; min-height: %s;'><div style='float: left;'>%s:</div>\n";
 // tile: begin for text takes title and width
 const char html_tile_text_beg[] PROGMEM = "<div class='b1' style='text-align: left; width: %s; min-height: %s;'><div style='float: left;'>%s:</div>\n";
+// fixed-size monitor tile; scroll if its controls do not fit
+const char html_tile_monitor_beg[] PROGMEM = "<div class='b1' style='width: %s; height: %s; overflow: auto;'><div style='float: left;'>%s:</div>\n";
 // tile: adds status to first line
 const char html_tile_status[] PROGMEM = "<div style='float: right; text-align: right;' id='%s' class='c'>%s</div><br />\n";
 // tile: end

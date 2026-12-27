@@ -77,10 +77,10 @@ void Encoders::init() {
     encAxis2.init();
 
     #ifdef AXIS1_ENCODER_ABSOLUTE
-      if (settings.axis1.zero != (uint32_t)ENCODER_ORIGIN_INVALID) encAxis1.setOrigin((int32_t)settings.axis1.zero);
+      encAxis1.restoreOriginNative((int32_t)settings.axis1.zero);
     #endif
     #ifdef AXIS2_ENCODER_ABSOLUTE
-      if (settings.axis2.zero != (uint32_t)ENCODER_ORIGIN_INVALID) encAxis2.setOrigin((int32_t)settings.axis2.zero);
+      encAxis2.restoreOriginNative((int32_t)settings.axis2.zero);
     #endif
     #ifdef ENC_ABSOLUTE
       encAxis1.index = settings.axis1.index;
@@ -114,20 +114,18 @@ void Encoders::init() {
       encAxis2.index = 0;
 
       #ifdef AXIS1_ENCODER_ABSOLUTE
-        encAxis1.origin = 0;
-        settings.axis1.zero = (uint32_t)ENCODER_ORIGIN_INVALID;
-        if (encAxis1.ready) {
-          int32_t axis1Count = encAxis1.read();
-          if (axis1Count != INT32_MAX) encAxis1.setOrigin(settings.axis1.zero = (uint32_t)(-axis1Count));
-        }
+        settings.axis1.zero = encAxis1.zeroAtCurrentPosition() ? (int32_t)encAxis1.origin : ENCODER_ORIGIN_UNSET;
       #endif
       #ifdef AXIS2_ENCODER_ABSOLUTE
-        encAxis2.origin = 0;
-        settings.axis2.zero = (uint32_t)ENCODER_ORIGIN_INVALID;
-        if (encAxis2.ready) {
-          int32_t axis2Count = encAxis2.read();
-          if (axis2Count != INT32_MAX) encAxis2.setOrigin(settings.axis2.zero = (uint32_t)(-axis2Count));
-        }
+        settings.axis2.zero = encAxis2.zeroAtCurrentPosition() ? (int32_t)encAxis2.origin : ENCODER_ORIGIN_UNSET;
+      #endif
+
+      // Rejected or unavailable references must retain commissioning feedback.
+      #ifdef AXIS1_ENCODER_ABSOLUTE
+        if (!axis1OriginValid()) { settings.axis1.zero = ENCODER_ORIGIN_UNSET; encAxis1.restoreOriginNative(ENCODER_ORIGIN_UNSET); }
+      #endif
+      #ifdef AXIS2_ENCODER_ABSOLUTE
+        if (!axis2OriginValid()) { settings.axis2.zero = ENCODER_ORIGIN_UNSET; encAxis2.restoreOriginNative(ENCODER_ORIGIN_UNSET); }
       #endif
 
       syncFromOnStep(true);
@@ -144,7 +142,7 @@ void Encoders::init() {
 
   bool Encoders::axis1OriginValid() {
     #ifdef AXIS1_ENCODER_ABSOLUTE
-      return settings.axis1.zero != (uint32_t)ENCODER_ORIGIN_INVALID;
+      return settings.axis1.zero != ENCODER_ORIGIN_UNSET && encAxis1.origin == (uint32_t)settings.axis1.zero;
     #else
       return false;
     #endif
@@ -152,7 +150,7 @@ void Encoders::init() {
 
   bool Encoders::axis2OriginValid() {
     #ifdef AXIS2_ENCODER_ABSOLUTE
-      return settings.axis2.zero != (uint32_t)ENCODER_ORIGIN_INVALID;
+      return settings.axis2.zero != ENCODER_ORIGIN_UNSET && encAxis2.origin == (uint32_t)settings.axis2.zero;
     #else
       return false;
     #endif
@@ -221,7 +219,7 @@ void Encoders::init() {
       enAxis1Available = false;
     } else {
       pos = encAxis1.read();
-      if (pos == INT32_MAX) { enAxis1Fault = true; enAxis1Available = false; pos = 0; } else { enAxis1Fault = false; enAxis1Available = true; }
+      if (pos == ENCODER_POSITION_INVALID) { enAxis1Fault = true; enAxis1Available = false; pos = 0; } else { enAxis1Fault = false; enAxis1Available = true; }
     }
     enAxis1 = (double)pos/settings.axis1.ticksPerDeg;
     if (settings.axis1.reverse == ON) enAxis1 = -enAxis1;
@@ -232,7 +230,7 @@ void Encoders::init() {
       enAxis2Available = false;
     } else {
       pos = encAxis2.read();
-      if (pos == INT32_MAX) { enAxis2Fault = true; enAxis2Available = false; pos = 0; } else { enAxis2Fault = false; enAxis2Available = true; }
+      if (pos == ENCODER_POSITION_INVALID) { enAxis2Fault = true; enAxis2Available = false; pos = 0; } else { enAxis2Fault = false; enAxis2Available = true; }
     }
     enAxis2 = (double)pos/settings.axis2.ticksPerDeg;
     if (settings.axis2.reverse == ON) enAxis2 = -enAxis2;

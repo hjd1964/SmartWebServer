@@ -294,6 +294,7 @@
 #define L_SET_PARK "Definir le parc"
 #define L_SET_PARK_CURRENT_COORDS "Definir parc aux coords actuelles"
 #define L_COORD_ORIGIN_TITLE "Origine coords"
+#define L_COORD_ORIGIN_SET_HERE "Définir l'origine"
 #define L_COORD_ORIGIN "Definir origine coords"
 #define L_COORD_ORIGIN_MSG "A l'origine, suivi coupe, etablit l'origine physique/des coordonnees utilisee pour les limites de synchro."
 
@@ -453,6 +454,17 @@
 #define L_NETWORK_OTA_TITLE "MAJ firmware OTA SWS"
 #define L_NETWORK_EN_OTA "Activer le mode OTA"
 #define L_REBOOT_OTA "Redemarrer en mode OTA"
+#define L_SWS_RESTARTING "Redémarrage de Smart Web Server"
+#define L_SWS_OTA_RESTART_INFO "SWS va redémarrer en mode de téléversement OTA. Attendez sa reconnexion au réseau. Le port réseau OTA peut mettre environ une minute à apparaître dans l'IDE Arduino. Sélectionnez-le et utilisez le mot de passe OTA configuré."
+#define L_SWS_OTA_CONNECTION_INFO "ASCOM et les autres connexions de commande seront indisponibles en mode OTA. Reconnectez-les après le téléversement du micrologiciel ou un nouveau redémarrage de SWS."
+#define L_SWS_RETURN_NETWORK "Retour aux paramètres réseau"
+#define L_SWS_RESTART_INFO "SWS va bientôt redémarrer et demander le redémarrage d'OnStep. OnStep peut ignorer cette demande s'il n'est pas en position initiale ou parqué."
+#define L_SWS_RECONNECT_INFO "Attendez le redémarrage de SWS, reconnectez-vous à son réseau Wi-Fi si nécessaire et ouvrez la page du contrôleur. Si son adresse change, utilisez la nouvelle."
+#define L_SWS_CLIENT_RECONNECT "Reconnectez ASCOM et les autres clients de commande lorsque SWS est disponible."
+#define L_SWS_OPEN_CONTROLLER "Ouvrir la page du contrôleur"
+#define L_SWS_OTA_NOT_STARTED "Redémarrage OTA non lancé"
+#define L_SWS_OTA_PASSWORD_REQUIRED "Définissez un mot de passe OTA avant de redémarrer en mode de téléversement."
+#define L_SWS_OTA_SAVE_ERROR "Impossible d'enregistrer les paramètres OTA. Vérifiez le stockage et réessayez."
 
 #define L_NETWORK_CONFIG_SECURITY "Securite config reseau"
 

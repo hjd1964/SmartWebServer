@@ -34,12 +34,21 @@ void homeParkTile(String &data)
   data.concat(FPSTR(html_setpark));
   www.sendContentAndClear(data);
 
-  // home options when home sense is available
   if (status.getVersionMajor()*100 + status.getVersionMinor() >= 1020) {
     data.concat(F("<br />" L_HOME_AUTO "<br />"));
     data.concat(FPSTR(html_homeAuto));
     www.sendContentAndClear(data);
+  }
 
+  #if DISPLAY_COORDINATE_ORIGIN == ON
+    data.concat(F("<br />" L_COORD_ORIGIN_TITLE ":<br />"));
+    data.concat(FPSTR(html_coordinateOrigin));
+    data.concat(F("<br />" L_COORD_ORIGIN_MSG "<br />"));
+    www.sendContentAndClear(data);
+  #endif
+
+  // home options when home sense is available
+  if (status.getVersionMajor()*100 + status.getVersionMinor() >= 1020) {
     if (onStep.command(":h?#", reply)) {
       status.hasHomeSense = false;
       int hasHomeSense = 0;
@@ -90,6 +99,13 @@ void homeParkTileAjax(String &data)
 {
   data.concat(keyValueString("hp_sta", getHomeParkStateStr()));
 
+  #if DISPLAY_COORDINATE_ORIGIN == ON
+    // A physical home position is required, but the controller's home flag
+    // need not yet be established when commissioning a coordinate origin.
+    data.concat(keyValueBoolEnabled("origin_set", status.onStepFound && status.mountFound == SD_TRUE &&
+      !status.parked && !status.parking && !status.tracking && !status.inGoto && !status.homing && !status.guiding));
+  #endif
+
   if (status.atHome || status.parked) {
     data.concat(keyValueBoolEnabled("park", false));
     data.concat(keyValueBoolEnabled("unpark", true));
@@ -108,6 +124,11 @@ void homeParkTileGet()
 {
   String v;
   char temp[80] = "";
+
+  #if DISPLAY_COORDINATE_ORIGIN == ON
+    v = www.arg("ob");
+    if (v.equals("set")) onStep.commandBool(":SEO#");
+  #endif
 
   v = www.arg("pk");
   if (!v.equals(EmptyStr))

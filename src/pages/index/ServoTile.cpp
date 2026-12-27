@@ -28,7 +28,7 @@ void servoTile(String &data)
   www.sendContentAndClear(data);
 
   // servo monitor tile start
-  snprintf_P(temp, sizeof(temp), html_tile_beg, "28em", "15em", "Servo <span class='c'>Axis</span><span id='svoA' class='c'>?</span> Monitor");
+  snprintf_P(temp, sizeof(temp), html_tile_monitor_beg, "28em", "16.5em", "Servo <span class='c'>Axis</span><span id='svoA' class='c'>?</span> Monitor");
   data.concat(temp);
   data.concat(F("<div style='float: right; text-align: right;'>"));
   data.concat(F("Delta <span id='svoD' class='c'>?</span> <span id='units'>?</span>, "));

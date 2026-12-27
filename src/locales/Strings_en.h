@@ -293,7 +293,8 @@
 #define L_PARK "Park"
 #define L_SET_PARK "Set-Park"
 #define L_SET_PARK_CURRENT_COORDS "Set park position at current coordinates"
-#define L_COORD_ORIGIN_TITLE "Coordinate Origin"
+#define L_COORD_ORIGIN_TITLE "Coordinate origin"
+#define L_COORD_ORIGIN_SET_HERE "Set Origin"
 #define L_COORD_ORIGIN "Set Coordinate Origin"
 #define L_COORD_ORIGIN_MSG "At home with tracking off, establishes the physical/coordinate origin used for sync limits."
 
@@ -453,6 +454,17 @@
 #define L_NETWORK_OTA_TITLE "OTA SWS firmware update"
 #define L_NETWORK_EN_OTA "Enable OTA Mode"
 #define L_REBOOT_OTA "Reboot into OTA mode"
+#define L_SWS_RESTARTING "Smart Web Server restarting"
+#define L_SWS_OTA_RESTART_INFO "The SWS will restart in OTA firmware upload mode. Wait for it to reconnect to the network. Its OTA network port may take a minute or so to appear in the Arduino IDE. Select that port and use the configured OTA password."
+#define L_SWS_OTA_CONNECTION_INFO "ASCOM and other command connections will be unavailable in OTA mode. After uploading firmware, or restarting the SWS again, reconnect them."
+#define L_SWS_RETURN_NETWORK "Return to Network settings"
+#define L_SWS_RESTART_INFO "The SWS will restart shortly and will request an OnStep restart. OnStep may ignore the request unless it is at home or parked."
+#define L_SWS_RECONNECT_INFO "Wait for the SWS to restart, then reconnect to its Wi-Fi network if needed and open the controller page. If its address changes, use the new address."
+#define L_SWS_CLIENT_RECONNECT "Reconnect ASCOM and any other command clients after the SWS is available."
+#define L_SWS_OPEN_CONTROLLER "Open the controller page"
+#define L_SWS_OTA_NOT_STARTED "OTA restart not started"
+#define L_SWS_OTA_PASSWORD_REQUIRED "Set an OTA password before restarting into upload mode."
+#define L_SWS_OTA_SAVE_ERROR "Could not save the OTA settings. Check storage and try again."
 
 #define L_NETWORK_CONFIG_SECURITY "Network Configuration Security"
 

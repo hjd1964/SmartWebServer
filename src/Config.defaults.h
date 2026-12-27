@@ -48,6 +48,9 @@
 #endif
 
 // display
+#ifndef DISPLAY_DEBUG_LOG
+#define DISPLAY_DEBUG_LOG              OFF       // show the OnStepX debug FIFO on the controller page
+#endif
 #ifndef DISPLAY_TRACKER_OPTION
 #define DISPLAY_TRACKER_OPTION         OFF       // allow selecting TRACKER mount mode
 #endif

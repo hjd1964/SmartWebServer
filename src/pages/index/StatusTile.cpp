@@ -11,7 +11,7 @@ void statusTile(String &data)
 {
   char temp[400] = "";
 
-  snprintf_P(temp, sizeof(temp), html_tile_text_beg, "22em", "11em", L_STATE);
+  snprintf_P(temp, sizeof(temp), html_tile_text_beg, "22em", "12.1em", L_STATE);
   data.concat(temp);
   data.concat(F("<br /><hr>"));
 
@@ -94,7 +94,7 @@ void statusTile(String &data)
     snprintf_P(temp, sizeof(temp), html_form_begin, "index.htm");
     data.concat(temp);
     data.concat(L_RESET_TITLE "<br/><br/>");
-    data.concat(F("<button onpointerdown=\"if (confirm('" L_ARE_YOU_SURE "?')) s('boot','reset')\" type='button'>" L_RESET "!</button><br />"));
+    data.concat(F("<button name='boot' value='reset' onclick=\"return confirm('" L_ARE_YOU_SURE "?')\" type='submit'>" L_RESET "!</button><br />"));
     data.concat(F("<button onpointerdown=\"if (confirm('" L_ARE_YOU_SURE "?')) s('boot','wipe')\" type='button'>" L_WIPE_RESET "!</button>"));
     #if defined(BOOT0_PIN) && DISPLAY_RESET_CONTROLS == FWU
       data.concat(F(" &nbsp;&nbsp;<button onpointerdown=\"if (confirm('" L_ARE_YOU_SURE "?')) s('boot','fwu')\" type='button'>" L_RESET_FWU "!</button>"));
@@ -151,24 +151,6 @@ void statusTileGet()
 
   String ssa = www.arg("boot");
   #if DISPLAY_RESET_CONTROLS != OFF
-    if (ssa.equals("reset"))
-    {
-      delay(1000);
-      #if !defined(RESET_PIN) || RESET_PIN == OFF
-        onStep.commandBlind(":ERESET#");
-      #else
-        digitalWrite(RESET_PIN, RESET_PIN_STATE);
-        pinMode(RESET_PIN, OUTPUT);
-        delay(250);
-        pinMode(RESET_PIN, INPUT);
-      #endif
-
-      // and also attempt to reset the SWS
-      tasks.yield(1000);
-      HAL_RESET();
-
-      return;
-    }
     if (ssa.equals("wipe"))
     {
       delay(1000);

@@ -304,6 +304,7 @@
 #define L_SET_PARK "Setze Parkposition"
 #define L_SET_PARK_CURRENT_COORDS "Parkposition auf aktuelle Koordinaten setzen"
 #define L_COORD_ORIGIN_TITLE "Koordinatenursprung"
+#define L_COORD_ORIGIN_SET_HERE "Ursprung setzen"
 #define L_COORD_ORIGIN "Koordinatenursprung setzen"
 #define L_COORD_ORIGIN_MSG "In Home-Position bei abgeschalteter Nachfuehrung legt dies den physikalischen/koordinatenbezogenen Ursprung fuer Sync-Grenzen fest."
 
@@ -462,6 +463,17 @@
 #define L_NETWORK_OTA_TITLE "OTA SWS-Firmware-Aktualisierung"
 #define L_NETWORK_EN_OTA    "OTA-Modus aktivieren"
 #define L_REBOOT_OTA        "In den OTA-Modus neu starten"
+#define L_SWS_RESTARTING "Smart Web Server wird neu gestartet"
+#define L_SWS_OTA_RESTART_INFO "SWS startet im OTA-Firmware-Uploadmodus neu. Warten Sie, bis die Netzwerkverbindung wiederhergestellt ist. Es kann etwa eine Minute dauern, bis der OTA-Netzwerkport in der Arduino IDE erscheint. Wählen Sie ihn aus und verwenden Sie das konfigurierte OTA-Passwort."
+#define L_SWS_OTA_CONNECTION_INFO "ASCOM und andere Befehlsverbindungen sind im OTA-Modus nicht verfügbar. Verbinden Sie diese nach dem Firmware-Upload oder einem erneuten Neustart von SWS wieder."
+#define L_SWS_RETURN_NETWORK "Zurück zu den Netzwerkeinstellungen"
+#define L_SWS_RESTART_INFO "SWS wird gleich neu gestartet und fordert einen Neustart von OnStep an. OnStep kann die Anforderung ignorieren, wenn es nicht in der Grundstellung oder geparkt ist."
+#define L_SWS_RECONNECT_INFO "Warten Sie auf den Neustart von SWS, verbinden Sie sich bei Bedarf erneut mit dessen WLAN und öffnen Sie die Controllerseite. Verwenden Sie eine gegebenenfalls geänderte Adresse."
+#define L_SWS_CLIENT_RECONNECT "Verbinden Sie ASCOM und andere Befehlsprogramme erneut, sobald SWS verfügbar ist."
+#define L_SWS_OPEN_CONTROLLER "Controllerseite öffnen"
+#define L_SWS_OTA_NOT_STARTED "OTA-Neustart nicht gestartet"
+#define L_SWS_OTA_PASSWORD_REQUIRED "Legen Sie vor dem Neustart in den Uploadmodus ein OTA-Passwort fest."
+#define L_SWS_OTA_SAVE_ERROR "Die OTA-Einstellungen konnten nicht gespeichert werden. Prüfen Sie den Speicher und versuchen Sie es erneut."
 
 #define L_NETWORK_CONFIG_SECURITY "Netzwerk Konfiguration Sicherheit"
 

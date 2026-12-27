@@ -294,6 +294,7 @@
 #define L_SET_PARK "Setează Parc."
 #define L_SET_PARK_CURRENT_COORDS "Setează poziția de parcare la coordonatele curente"
 #define L_COORD_ORIGIN_TITLE "Origine Coordonate"
+#define L_COORD_ORIGIN_SET_HERE "Setează originea"
 #define L_COORD_ORIGIN "Setează Origine Coordonate"
 #define L_COORD_ORIGIN_MSG "Cu montura acasă și urmărirea oprită, stabilește originea fizică/coordonată folosită pentru limite de sincronizare."
 
@@ -453,6 +454,17 @@
 #define L_NETWORK_OTA_TITLE "Actualizare firmware SWS prin OTA"
 #define L_NETWORK_EN_OTA "Activare Mod OTA"
 #define L_REBOOT_OTA "Repornire în mod OTA"
+#define L_SWS_RESTARTING "Smart Web Server repornește"
+#define L_SWS_OTA_RESTART_INFO "SWS va reporni în modul de încărcare OTA. Așteptați reconectarea la rețea. Portul de rețea OTA poate apărea în Arduino IDE după aproximativ un minut. Selectați-l și folosiți parola OTA configurată."
+#define L_SWS_OTA_CONNECTION_INFO "ASCOM și celelalte conexiuni de comandă nu vor fi disponibile în modul OTA. Reconectați-le după încărcarea firmware-ului sau după o nouă repornire SWS."
+#define L_SWS_RETURN_NETWORK "Înapoi la setările de rețea"
+#define L_SWS_RESTART_INFO "SWS va reporni în curând și va solicita repornirea OnStep. OnStep poate ignora cererea dacă nu este în poziția de origine sau parcat."
+#define L_SWS_RECONNECT_INFO "Așteptați repornirea SWS, reconectați-vă la rețeaua sa Wi-Fi dacă este necesar și deschideți pagina controlerului. Dacă adresa se schimbă, folosiți noua adresă."
+#define L_SWS_CLIENT_RECONNECT "Reconectați ASCOM și celelalte aplicații de comandă după ce SWS devine disponibil."
+#define L_SWS_OPEN_CONTROLLER "Deschideți pagina controlerului"
+#define L_SWS_OTA_NOT_STARTED "Repornirea OTA nu a început"
+#define L_SWS_OTA_PASSWORD_REQUIRED "Setați o parolă OTA înainte de repornirea în modul de încărcare."
+#define L_SWS_OTA_SAVE_ERROR "Setările OTA nu au putut fi salvate. Verificați spațiul de stocare și încercați din nou."
 
 #define L_NETWORK_CONFIG_SECURITY "Securitate Configurare Rețea"
 

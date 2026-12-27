@@ -29,6 +29,16 @@ void State::updateMount(bool now)
   if (!onStep.command(":GS#", temp)) strcpy(temp, "?");
   sstrcpyex(lastStr, temp, 10); Y;
 
+  // The instrument angle remains meaningful at the celestial pole, where
+  // sky RA cannot uniquely describe the RA axis orientation.
+  strcpy(mountAxis1Str, "?");
+  if ((status.mountType == MT_GEM || status.mountType == MT_FORK) && status.getVersionMajor() >= 10 && onStep.command(":GX42#", temp)) {
+    char *end;
+    strtod(temp, &end);
+    if (end != temp && *end == 0) sstrcpyex(mountAxis1Str, temp, 20);
+    Y;
+  }
+
   if (DISPLAY_HIGH_PRECISION_COORDS == ON && status.getVersionMajor() >= 10)
   {
     // Azm,Alt current

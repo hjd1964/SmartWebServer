@@ -24,6 +24,11 @@ const char html_park[] PROGMEM =
 const char html_setpark[] PROGMEM =
 "<button id='setpark' onpointerdown=\"s('pk','s')\" type='button'>" L_SET_PARK "</button><br />";
 
+#if DISPLAY_COORDINATE_ORIGIN == ON
+const char html_coordinateOrigin[] PROGMEM =
+"<button id='origin_set' onpointerdown=\"if (confirm('" L_ARE_YOU_SURE "?')) s('ob','set')\" type='button' disabled>" L_COORD_ORIGIN_SET_HERE "</button><br />";
+#endif
+
 // Home automatically
 const char html_homeAuto[] PROGMEM = 
 "<button id='auto_on' class='btns_right' onpointerdown=\"s('ha','1')\" type='button'>" L_ON "</button>"

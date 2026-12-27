@@ -63,6 +63,7 @@ bool otaEnabled = false;
 #include "src/libApp/status/Status.h"
 
 #include "src/pages/Pages.h"
+#include "src/pages/Page.h"
 
 #if DEBUG == PROFILER
   extern void profiler();
@@ -406,4 +407,5 @@ void loop(void) {
   #endif
 
   tasks.yield();
+  pageRebootPoll();
 }

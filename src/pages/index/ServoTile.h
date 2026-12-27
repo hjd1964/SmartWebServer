@@ -14,7 +14,7 @@ extern void servoTileGet();
 
 const char html_servoSelect[] PROGMEM = "<button id='svax%d' onpointerdown=\"s('svax','%d')\" type='button' class='bb'>%c</button>";
 
-const char html_servoGraph[] PROGMEM = "<canvas id='servoCanvas' width='420' height='300' style='border:1px solid #000000;'></canvas> \n";
+const char html_servoGraph[] PROGMEM = "<canvas id='servoCanvas' width='420' height='150' style='border:1px solid #000000;'></canvas> \n";
 
 const char html_servoScript1[] PROGMEM =
   "<script>\n"
@@ -26,7 +26,7 @@ const char html_servoScript1[] PROGMEM =
   "var svhs=[4,10,20,50,100,500,1000,5000,10000,50000,100000,500000,1000000,500000,10000000,50000000,100000000,500000000];"
   "var svs=10;"    // scale (y axis)
   "var svw=210;"   // half width
-  "var svh=300;"   // height
+  "var svh=150;"   // height
   "var svx=0;"
   "var svy=0;\n"
 

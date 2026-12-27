@@ -294,6 +294,7 @@
 #define L_SET_PARK "パーク設定"
 #define L_SET_PARK_CURRENT_COORDS "現在の座標をパーク位置に設定"
 #define L_COORD_ORIGIN_TITLE "座標原点"
+#define L_COORD_ORIGIN_SET_HERE "原点を設定"
 #define L_COORD_ORIGIN "座標原点を設定"
 #define L_COORD_ORIGIN_MSG "ホーム位置で追尾をオフにした状態で、同期制限に使う物理姿勢と座標原点の関係を設定します。"
 
@@ -452,6 +453,17 @@
 #define L_NETWORK_OTA_TITLE "OTA SWS firmware update"
 #define L_NETWORK_EN_OTA "Enable OTA Mode"
 #define L_REBOOT_OTA "Reboot into OTA mode"
+#define L_SWS_RESTARTING "Smart Web Server を再起動しています"
+#define L_SWS_OTA_RESTART_INFO "SWS は OTA ファームウェア書き込みモードで再起動します。ネットワークへの再接続をお待ちください。OTA ネットワークポートが Arduino IDE に表示されるまで1分程度かかる場合があります。そのポートを選択し、設定した OTA パスワードを使用してください。"
+#define L_SWS_OTA_CONNECTION_INFO "OTA モードでは ASCOM やその他のコマンド接続を使用できません。ファームウェアの書き込み後、または SWS の再起動後に再接続してください。"
+#define L_SWS_RETURN_NETWORK "ネットワーク設定に戻る"
+#define L_SWS_RESTART_INFO "SWS は間もなく再起動し、OnStep に再起動を要求します。OnStep がホーム位置またはパーク状態でない場合、この要求は無視されることがあります。"
+#define L_SWS_RECONNECT_INFO "SWS の再起動を待ち、必要に応じて Wi-Fi に再接続してコントローラーページを開いてください。アドレスが変わった場合は新しいアドレスを使用してください。"
+#define L_SWS_CLIENT_RECONNECT "SWS が利用可能になったら、ASCOM やその他のコマンドクライアントを再接続してください。"
+#define L_SWS_OPEN_CONTROLLER "コントローラーページを開く"
+#define L_SWS_OTA_NOT_STARTED "OTA 再起動は開始されませんでした"
+#define L_SWS_OTA_PASSWORD_REQUIRED "書き込みモードで再起動する前に OTA パスワードを設定してください。"
+#define L_SWS_OTA_SAVE_ERROR "OTA 設定を保存できませんでした。ストレージを確認して再試行してください。"
 #define L_NETWORK_CONFIG_SECURITY "ネットワーク設定セキュリティ"
 
 

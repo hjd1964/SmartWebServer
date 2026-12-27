@@ -295,6 +295,7 @@
 #define L_SET_PARK "设置停车位置"
 #define L_SET_PARK_CURRENT_COORDS "在当前坐标处设置停放位置"
 #define L_COORD_ORIGIN_TITLE "坐标原点"
+#define L_COORD_ORIGIN_SET_HERE "设置原点"
 #define L_COORD_ORIGIN "设置坐标原点"
 #define L_COORD_ORIGIN_MSG "在归位且关闭跟踪时，用于建立物理方向与坐标原点的关系，以用于同步限制。"
 
@@ -452,6 +453,17 @@
 #define L_NETWORK_OTA_TITLE "OTA SWS固件更新"
 #define L_NETWORK_EN_OTA    "启用OTA模式"
 #define L_REBOOT_OTA        "重启进入OTA模式"
+#define L_SWS_RESTARTING "Smart Web Server 正在重启"
+#define L_SWS_OTA_RESTART_INFO "SWS 将重启进入 OTA 固件上传模式。请等待它重新连接网络。OTA 网络端口可能需要约一分钟才会出现在 Arduino IDE 中。请选择该端口并使用已配置的 OTA 密码。"
+#define L_SWS_OTA_CONNECTION_INFO "OTA 模式下无法使用 ASCOM 和其他命令连接。上传固件或再次重启 SWS 后，请重新连接。"
+#define L_SWS_RETURN_NETWORK "返回网络设置"
+#define L_SWS_RESTART_INFO "SWS 即将重启，并将请求 OnStep 重启。如果 OnStep 不在原点或停泊状态，可能会忽略该请求。"
+#define L_SWS_RECONNECT_INFO "请等待 SWS 重启，必要时重新连接其 Wi-Fi 网络，然后打开控制器页面。如果地址发生变化，请使用新地址。"
+#define L_SWS_CLIENT_RECONNECT "SWS 可用后，请重新连接 ASCOM 和其他命令客户端。"
+#define L_SWS_OPEN_CONTROLLER "打开控制器页面"
+#define L_SWS_OTA_NOT_STARTED "未开始 OTA 重启"
+#define L_SWS_OTA_PASSWORD_REQUIRED "请先设置 OTA 密码，再重启进入上传模式。"
+#define L_SWS_OTA_SAVE_ERROR "无法保存 OTA 设置。请检查存储并重试。"
 
 #define L_NETWORK_CONFIG_SECURITY "网络配置安全"
 

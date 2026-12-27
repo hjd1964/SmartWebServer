@@ -13,6 +13,18 @@ bool downloadCatalogData = false;
 bool uploadCatalogData = false;
 String showMessage = L_CAT_NO_CAT;
 unsigned long currentCatNameShowTime = 0;
+static char libraryFreeRecords[80] = "?";
+static unsigned long libraryFreeRecordsTime = 0;
+static bool libraryFreeRecordsValid = false;
+
+// Refresh once a second; OnStepX 10.31 caches the count between library changes.
+static void refreshLibraryFreeRecords(bool force = false)
+{
+  if (!force && libraryFreeRecordsValid && millis() - libraryFreeRecordsTime < 1000UL) return;
+  if (!onStep.command(":L?#", libraryFreeRecords)) strcpy(libraryFreeRecords, "?");
+  libraryFreeRecordsTime = millis();
+  libraryFreeRecordsValid = true;
+}
 
 // create the related webpage tile
 void libraryTile(String &data)
@@ -34,7 +46,8 @@ void libraryTile(String &data)
   snprintf_P(temp, sizeof(temp), html_tile_beg, "22em", "15em", L_PAGE_LIBRARY);
   data.concat(temp);
   data.concat(F("<div style='float: right; text-align: right;' id='lib_free' class='c'>"));
-  data.concat(onStep.commandString(":L?#"));
+  refreshLibraryFreeRecords(true);
+  data.concat(libraryFreeRecords);
   data.concat(" ");
   data.concat(L_RECS_AVAIL);
   data.concat(F("</div><br />"));
@@ -74,7 +87,8 @@ void libraryTile(String &data)
 void libraryTileAjax(String &data)
 {
   data.concat(F("lib_free|"));
-  data.concat(onStep.commandString(":L?#"));
+  refreshLibraryFreeRecords();
+  data.concat(libraryFreeRecords);
   data.concat(" ");
   data.concat(L_RECS_AVAIL);
   data += "\n";
@@ -330,6 +344,7 @@ void libraryTileGet()
     {
       if (v.equals("clear")) // clear entire library
       {
+        libraryFreeRecordsValid = false;
         onStep.commandBool(":Lo0#");
         onStep.commandBlind(":L!#");
         strcpy(currentCatName, "");
@@ -344,6 +359,7 @@ void libraryTileGet()
     {
       if (v.equals("clear")) // clear just this catalog
       {
+        libraryFreeRecordsValid = false;
         snprintf(temp, sizeof(temp), ":Lo%ld#", (long)currentCatalog - 1);
         onStep.commandBool(temp);
         onStep.commandBlind(":LL#");
@@ -386,6 +402,7 @@ void libraryTileGet()
   v = www.arg("cat_upload");
   if (!v.equals(EmptyStr))
   {
+    libraryFreeRecordsValid = false;
     showMessage = "";
     currentObject = "";
 

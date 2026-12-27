@@ -12,7 +12,7 @@ void ambientTile(String &data)
 {
   char temp[240] = "";
 
-  snprintf_P(temp, sizeof(temp), html_tile_text_beg, "22em", "11em", "Weather");
+  snprintf_P(temp, sizeof(temp), html_tile_text_beg, "22em", "12.1em", "Weather");
   data.concat(temp);
   data.concat(F("<br /><hr>"));
 

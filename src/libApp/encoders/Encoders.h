@@ -3,6 +3,7 @@
 #pragma once
 
 #include "../../Common.h"
+#include "../../lib/encoder/EncoderConstants.h"
 
 #if AXIS1_ENCODER > 0 && AXIS2_ENCODER > 0
   #define ENCODERS ON
@@ -27,16 +28,13 @@
   #define ENCODER_POLLING_RATE_MS 500
 #endif
 
-#ifndef ENCODER_ORIGIN_INVALID
-  #define ENCODER_ORIGIN_INVALID INT32_MAX
-#endif
 
 // ----------------------------------------------------------------------------------------------------------------
 // background process position/rate control for encoders 
 
 #define EncoderSettingsSize 72
 typedef struct EncoderAxis {
-  uint32_t zero;
+  int32_t zero;
   uint32_t index;
   int32_t diffTo;
   double ticksPerDeg;
@@ -60,8 +58,8 @@ class Encoders {
       #else
         false,
       #endif
-      {(uint32_t)ENCODER_ORIGIN_INVALID, 0, AXIS1_ENCODER_DIFF_LIMIT_TO, AXIS1_ENCODER_TICKS_DEG, AXIS1_ENCODER_REVERSE},
-      {(uint32_t)ENCODER_ORIGIN_INVALID, 0, AXIS2_ENCODER_DIFF_LIMIT_TO, AXIS2_ENCODER_TICKS_DEG, AXIS2_ENCODER_REVERSE}
+      {ENCODER_ORIGIN_UNSET, 0, AXIS1_ENCODER_DIFF_LIMIT_TO, AXIS1_ENCODER_TICKS_DEG, AXIS1_ENCODER_REVERSE},
+      {ENCODER_ORIGIN_UNSET, 0, AXIS2_ENCODER_DIFF_LIMIT_TO, AXIS2_ENCODER_TICKS_DEG, AXIS2_ENCODER_REVERSE}
     };
 
     #if ENCODERS == ON

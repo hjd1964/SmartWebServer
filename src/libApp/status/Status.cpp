@@ -112,8 +112,8 @@ bool Status::update()
 
         if (strstr(result,"E")) mountType = MT_GEM; else
         if (strstr(result,"K")) mountType = MT_FORK; else
-        if (strstr(result,"k")) mountType = MT_FORKALT; else
-        if (strstr(result,"A")) mountType = MT_ALTAZM; else mountType = MT_UNKNOWN;
+        if (strstr(result,"A")) mountType = MT_ALTAZM; else
+        if (getVersionMajor() < 10 && strstr(result,"k")) mountType = MT_FORKALT; else mountType = MT_UNKNOWN;
 
         if (mountType == MT_GEM) autoMeridianFlips = strstr(result, "a"); else autoMeridianFlips = false;
 
