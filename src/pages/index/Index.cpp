@@ -11,11 +11,11 @@ void processIndexGet();
 // The normal index refresh carries at most one FIFO entry per request.
 // The browser retains the last 20 lines across reloads; the controller owns the FIFO.
 static void debugLogTile(String &data) {
-  data.concat(F("<div class='b1' style='text-align:left;width:28em;height:16.5em;display:flex;flex-direction:column'>"
+  data.concat(F("<div class='b1' style='text-align:left;width:800px;max-width:calc(100% - 44px);height:16.5em;display:flex;flex-direction:column'>"
                 "<div>OnStepX Debug Log:</div><hr style='width:100%;box-sizing:border-box'>"
                 "<div id='debug_scroll' style='flex:1;min-height:0;overflow:auto;text-align:left'>"
                 "<div id='debug_state'>Waiting for controller...</div>"
-                "<pre id='debug_log' style='margin:0;white-space:pre;font:inherit'></pre></div>"
+                "<pre id='debug_log' style='margin:0;white-space:pre;font-family:monospace;font-size:0.9em;line-height:1.25'></pre></div>"
                 "<span id='debug_rx' style='display:none'></span>"
                 "<div><button type='button' onclick='clearDebugLog()'>Clear</button></div>"
                 "<script>(function(){var r=document.getElementById('debug_rx'),"
@@ -26,7 +26,9 @@ static void debugLogTile(String &data) {
                 "try{sessionStorage.setItem(key,JSON.stringify(lines));}catch(e){}}"
                 "window.clearDebugLog=function(){lines=[];show();};show();s.scrollTop=s.scrollHeight;"
                 "new MutationObserver(function(){var follow=s.scrollTop+s.clientHeight>=s.scrollHeight-2;"
-                "lines.push(r.textContent.substring(1));if(lines.length>20)lines.shift();show();"
+                "var line=r.textContent.substring(1),m=/^@([0-9A-F]{8}) (.*)$/.exec(line);"
+                "if(m){var t=parseInt(m[1],16);line=(t?'['+new Date(t*1000).toISOString().slice(0,19).replace('T',' ')+' UT1] ':'[---- -- -- --:--:-- UT1] ')+m[2];}"
+                "lines.push(line);if(lines.length>20)lines.shift();show();"
                 "if(follow)s.scrollTop=s.scrollHeight;}).observe(r,{childList:true});})();</script>"));
   data.concat(FPSTR(html_tile_end));
   www.sendContentAndClear(data);
@@ -143,16 +145,16 @@ void handleRoot()
     data.concat(F("<hr>"));
   #endif
 
-  #if DISPLAY_DEBUG_LOG == ON
-    debugLogTile(data);
-  #endif
-
   #if DISPLAY_SERVO_MONITOR == ON
     servoTile(data);
   #endif
 
   #if DISPLAY_STALLGUARD_MONITOR == ON
     stallGuardTile(data);
+  #endif
+
+  #if DISPLAY_DEBUG_LOG == ON
+    debugLogTile(data);
   #endif
 
   #if DISPLAY_DEBUG_LOG == ON || DISPLAY_SERVO_MONITOR == ON || DISPLAY_STALLGUARD_MONITOR == ON
