@@ -3,7 +3,7 @@
 #pragma once
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
-  #error "PINMAP MANTICORE requires the Manticore ESP32."
+  #error "PINMAP MANTICORE requires an ESP32 SWS."
 #endif
 
 #if AXIS1_ENCODER != OFF || AXIS2_ENCODER != OFF
