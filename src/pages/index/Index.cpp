@@ -123,11 +123,11 @@ void handleRoot()
   www.sendContentAndClear(data);
 
   // page contents
+  statusTile(data);
+
   #if DISPLAY_WEATHER == ON
     ambientTile(data);
   #endif
-
-  statusTile(data);
 
   int numShown = 0;
   int numAxes = 5;
