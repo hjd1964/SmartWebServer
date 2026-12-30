@@ -25,6 +25,8 @@
 // =================================================================================================================================
 // CONTROLLER ======================================================================================================================
 
+#define PINMAP                       AUTO //   AUTO, normal default for the MCU target; or SAL_XB1 or MANTICORE.              Option
+
 #define HOST_NAME            "OnStep-SWS" // p-SWS", This devices name up to 16 chars (collapses to mDNS name "onstepsws".)   Adjust
 
 // OPERATIONAL MODE ----------------------------------------------------------------------------------------------------------------
@@ -36,7 +38,7 @@
 #define SERIAL_BAUD                115200 // 115200, Or use 19200,57600,115200,230400,460800 (not all devices support > 115200)
                                           //         (OnStep and here.)  Automatically uses 19200 if talking to a Mega2560 OnStep.
 #define SERIAL_SWAP                  AUTO //   AUTO, Automatic check both, ON for swapped port or OFF for default port only.  Infreq
-                                          //         this option is ignored in ETHERNET modes
+                                          //         Note: this option can be overridden by the pinmap
 
 // BLE GAMEPAD SETTINGS (ESP32 ONLY) ------------------------------------------------ see https://onstep.groups.io/g/main/wiki/26762
 #define BLE_GAMEPAD                   OFF //    OFF, ON to allow BLE gamepad connection for ESP32 only.                       Option
