@@ -1,5 +1,8 @@
 // -----------------------------------------------------------------------------------
 // Axis tile
+#include "../../Common.h"
+
+#if DISPLAY_LEGACY_CONFIG == OFF
 #include "AxisTile.h"
 
 #include "../KeyValue.h"
@@ -301,3 +304,5 @@ bool decodeParameter(char* s, double *value, long *min, long *max, int *type, ch
   }
   return false;
 }
+
+#endif

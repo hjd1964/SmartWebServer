@@ -414,6 +414,12 @@
 #define L_ADV_MOUNT_TYPE " 选择模式:"
 #define L_ADV_BOOL "0 假或 1 真"
 
+#define L_ADV_SET_SPD "每度步数"
+#define L_ADV_SET_SPM "每微米步数"
+#define L_ADV_SET_MIN "最低位置"
+#define L_ADV_SET_MAX "最大位置"
+#define L_ADV_SET_TRAK_us "微步"
+#define L_ADV_SET_TRAK_ma "mA 跟踪电流"
 #define L_ADV_SET_REV "反向，0假或1真"
 
 #define L_ADV_ENABLE "启用高级配置"

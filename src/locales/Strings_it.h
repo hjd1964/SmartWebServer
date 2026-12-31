@@ -415,6 +415,12 @@
 #define L_ADV_MOUNT_TYPE " seleziona modalità:"
 #define L_ADV_BOOL "0 falso o 1 vero"
 
+#define L_ADV_SET_SPD "Passi/grado"
+#define L_ADV_SET_SPM "Passi/um"
+#define L_ADV_SET_MIN "Posizione minima"
+#define L_ADV_SET_MAX "Posizione massima"
+#define L_ADV_SET_TRAK_us "Microstep"
+#define L_ADV_SET_TRAK_ma "mA Corrente di inseguimento"
 #define L_ADV_SET_REV "Inverti direzione"
 
 #define L_ADV_ENABLE "Abilita configurazione avanzata"

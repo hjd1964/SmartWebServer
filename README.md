@@ -24,6 +24,12 @@ encoder, virtual GPIO, and OnStep BOOT0 connections have no assigned pins by def
 define those pins in `Config.h` when using them. Ethernet can start with the cable
 unplugged and obtain its DHCP address after the cable is connected.
 
+# Runtime axis configuration
+The default editor targets current OnStepX. For OnStep 4.24, set
+`DISPLAY_LEGACY_CONFIG` to `ON` in `Extended.config.h` and rebuild SWS. Enable
+Advanced Configuration on the controller page and reboot OnStep before editing.
+OnStep 4.24 mount type is set when building OnStep; the steps-per-worm-rotation
+control is on the mount page under PEC settings.
 # License
 The Smart Web Server is open source free software, licensed under the GPL.
 

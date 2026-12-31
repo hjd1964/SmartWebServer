@@ -28,6 +28,18 @@
 #define DRIVE_CONFIGURATION            ON        // display/modify axis settings 
 #endif
 
+#ifndef DISPLAY_LEGACY_CONFIG
+#define DISPLAY_LEGACY_CONFIG            OFF       // ON for OnStep 4.24 axis configuration
+#endif
+#ifndef DRIVE_MAIN_AXES_MICROSTEPS
+#define DRIVE_MAIN_AXES_MICROSTEPS     ON
+#endif
+#ifndef DRIVE_MAIN_AXES_CURRENT
+#define DRIVE_MAIN_AXES_CURRENT        ON
+#endif
+#ifndef DRIVE_MAIN_AXES_REVERSE
+#define DRIVE_MAIN_AXES_REVERSE        ON
+#endif
 // gamepad
 #ifndef BLE_GAMEPAD
 #define BLE_GAMEPAD                   OFF        // allow BLE gamepad connection for ESP32 only

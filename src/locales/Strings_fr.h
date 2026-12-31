@@ -415,6 +415,12 @@
 #define L_ADV_MOUNT_TYPE " sélectionnez le mode:"
 #define L_ADV_BOOL "0 faux ou 1 vrai"
 
+#define L_ADV_SET_SPD "Pas/degre"
+#define L_ADV_SET_SPM "Pas/um"
+#define L_ADV_SET_MIN "Position minimale"
+#define L_ADV_SET_MAX "Position maximale"
+#define L_ADV_SET_TRAK_us "Micropas"
+#define L_ADV_SET_TRAK_ma "mA Courant de suivi"
 #define L_ADV_SET_REV "Inverser la direction"
 
 #define L_ADV_ENABLE "Activer la configuration avancee"

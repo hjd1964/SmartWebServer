@@ -415,6 +415,12 @@
 #define L_ADV_MOUNT_TYPE " selectează modul:"
 #define L_ADV_BOOL "0 fals sau 1 adevărat"
 
+#define L_ADV_SET_SPD "Pași/grad"
+#define L_ADV_SET_SPM "Pași/um"
+#define L_ADV_SET_MIN "Poziție minimă"
+#define L_ADV_SET_MAX "Poziție maximă"
+#define L_ADV_SET_TRAK_us "Microstepi"
+#define L_ADV_SET_TRAK_ma "Curent de urmărire (mA)"
 #define L_ADV_SET_REV "Inversare direcție"
 
 #define L_ADV_ENABLE "Activează Configurare Avansată"

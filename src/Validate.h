@@ -11,3 +11,7 @@
     #error "AP and Station modes cannot be enabled at the same time with ESP32."
   #endif
 #endif
+
+#if DISPLAY_LEGACY_CONFIG != ON && DISPLAY_LEGACY_CONFIG != OFF
+  #error "DISPLAY_LEGACY_CONFIG must be ON or OFF"
+#endif

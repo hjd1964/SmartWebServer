@@ -423,6 +423,12 @@
 #define L_ADV_MOUNT_TYPE " Modus wählen:"
 #define L_ADV_BOOL "0 falsch oder 1 wahr"
 
+#define L_ADV_SET_SPD "Schritte pro Grad"
+#define L_ADV_SET_SPM "Schritte pro Mikron"
+#define L_ADV_SET_MIN "Mindestposition"
+#define L_ADV_SET_MAX "Maximale Position"
+#define L_ADV_SET_TRAK_us "Mikroschritte"
+#define L_ADV_SET_TRAK_ma "mA Tracking-Strom"
 #define L_ADV_SET_REV "Umgekehrte Richtung"
 
 #define L_ADV_ENABLE "Aktivieren Sie die erweiterte Konfiguration"

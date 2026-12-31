@@ -415,6 +415,12 @@
 #define L_ADV_MOUNT_TYPE " モードを選択:"
 #define L_ADV_BOOL "0:偽 または 1:真"
 
+#define L_ADV_SET_SPD "ステップ数/度"
+#define L_ADV_SET_SPM "ステップ数/um"
+#define L_ADV_SET_MIN "最小位置"
+#define L_ADV_SET_MAX "最大位置"
+#define L_ADV_SET_TRAK_us "マイクロステップ"
+#define L_ADV_SET_TRAK_ma "追尾電流 (mA)"
 #define L_ADV_SET_REV "方向を反転"
 
 #define L_ADV_ENABLE "詳細設定を有効にする"

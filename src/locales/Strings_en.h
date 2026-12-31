@@ -415,6 +415,12 @@
 #define L_ADV_MOUNT_TYPE " select mode:"
 #define L_ADV_BOOL "0 false or 1 true"
 
+#define L_ADV_SET_SPD "Steps per degree"
+#define L_ADV_SET_SPM "Steps per micron"
+#define L_ADV_SET_MIN "Minimum position"
+#define L_ADV_SET_MAX "Maximum position"
+#define L_ADV_SET_TRAK_us "Microsteps"
+#define L_ADV_SET_TRAK_ma "mA Tracking Current"
 #define L_ADV_SET_REV "Reverse direction"
 
 #define L_ADV_ENABLE "Enable Advanced Configuration"
